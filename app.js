@@ -1065,6 +1065,19 @@ function onDesignExChanged(idx, val) {
   renderMenuRecipes();
 }
 
+function clearAllDesignPortions() {
+  exchangesData.forEach(item => {
+    item.ex = 0;
+    mealKeyOrder.forEach(key => {
+      item[key] = 0;
+    });
+  });
+
+  renderExchangeTable();
+  updateMealChipsBar();
+  renderMenuRecipes();
+}
+
 function validateMealAllocation(idx) {
   const item = exchangesData[idx];
   const designTotal = Number(item.ex) || 0;
