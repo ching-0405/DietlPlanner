@@ -1,3 +1,9 @@
+function formatNutrientVal(val) {
+  const num = Number(val) || 0;
+  const rounded = Math.round(num * 10) / 10;
+  return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+}
+
 ﻿// 飲食營養菜單設計系統 - 前端核心邏輯
 
 // 全域狀態
@@ -19,6 +25,30 @@ const mealCountMap = {
 };
 let currentMenuDay = 1;
 let totalMenuDays = 7;
+// 以50大卡為基準：<50捨去，>=50進位至百位
+function roundTo50Kcal(val) {
+  const num = Math.round(Number(val) || 0);
+  const remainder = num % 100;
+  const base = Math.floor(num / 100) * 100;
+  return remainder >= 50 ? base + 100 : base;
+}
+
+// 確保菜單食材依標準餐次順序 (早餐 -> 早點 -> 午餐 -> 午點 -> 晚餐 -> 晚點) 穩定分組排列，避免不同餐次穿插在一起
+function sortMenuRecipesByMealOrder() {
+  const standardMealOrder = ["早餐", "早點", "午餐", "午點", "晚餐", "晚點"];
+  const getMealOrder = (meal) => {
+    const idx = standardMealOrder.indexOf(meal);
+    return idx !== -1 ? idx : 99;
+  };
+
+  menuRecipes.sort((a, b) => {
+    const dayA = a.day || 1;
+    const dayB = b.day || 1;
+    if (dayA !== dayB) return dayA - dayB;
+    return getMealOrder(a.meal) - getMealOrder(b.meal);
+  });
+}
+
 let menuRecipes = [
   { day: 1, meal: "早餐", dish: "香蕉堅果燕麥粥", food: "香蕉", category: "水果類", ex: 1, rawWeight: 70, color: "黃色" },
   { day: 1, meal: "早餐", dish: "", food: "牛奶", category: "乳品類", ex: 1, rawWeight: 240, color: "白色" },
@@ -33,15 +63,170 @@ let menuRecipes = [
 ];
 
 document.addEventListener("DOMContentLoaded", () => {
+  if (typeof initAuthSession === "function") initAuthSession();
   initDeviceMode();
   initTabs();
   initAssessment();
+  initEstimationToggle();
   initExchanges();
+  initExchangeTableTouchScroll();
   initMenu();
   initFormulas();
   initFoodExchangeQuery();
   initFoodComposition();
 });
+
+function initExchangeTableTouchScroll() {
+  const container = document.querySelector(".exchange-table-fixed");
+  if (!container) return;
+  const scrollbar = document.getElementById("exchangeTableScrollbar");
+  const table = document.getElementById("exchangeTable");
+
+  const syncScrollbar = () => {
+    if (!scrollbar) return;
+    const maxScroll = Math.max(0, container.scrollWidth - container.clientWidth);
+    scrollbar.max = String(maxScroll);
+    scrollbar.value = String(Math.min(container.scrollLeft, maxScroll));
+    scrollbar.disabled = maxScroll === 0;
+    scrollbar.style.setProperty(
+      "--scrollbar-thumb-width",
+      `${Math.max(44, scrollbar.clientWidth * container.clientWidth / Math.max(container.scrollWidth, 1))}px`
+    );
+  };
+
+  container.addEventListener("scroll", syncScrollbar, { passive: true });
+  scrollbar?.addEventListener("input", () => {
+    container.scrollLeft = Number(scrollbar.value);
+  });
+  window.addEventListener("resize", syncScrollbar);
+  if (typeof ResizeObserver === "function") {
+    new ResizeObserver(syncScrollbar).observe(container);
+    if (table) new ResizeObserver(syncScrollbar).observe(table);
+  }
+  requestAnimationFrame(syncScrollbar);
+  setTimeout(syncScrollbar, 0);
+
+  let scrollbarDragging = false;
+  const setScrollFromPointer = clientX => {
+    if (!scrollbar || scrollbar.disabled) return;
+    const rect = scrollbar.getBoundingClientRect();
+    const maxScroll = Number(scrollbar.max) || 0;
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    scrollbar.value = String(Math.round(maxScroll * ratio));
+    container.scrollLeft = Number(scrollbar.value);
+  };
+  scrollbar?.addEventListener("pointerdown", event => {
+    if (scrollbar.disabled) return;
+    scrollbarDragging = true;
+    scrollbar.setPointerCapture?.(event.pointerId);
+    setScrollFromPointer(event.clientX);
+    event.preventDefault();
+  });
+  scrollbar?.addEventListener("pointermove", event => {
+    if (!scrollbarDragging) return;
+    setScrollFromPointer(event.clientX);
+    event.preventDefault();
+  });
+  const stopScrollbarDrag = event => {
+    if (scrollbarDragging) scrollbar.releasePointerCapture?.(event.pointerId);
+    scrollbarDragging = false;
+  };
+  scrollbar?.addEventListener("pointerup", stopScrollbarDrag);
+  scrollbar?.addEventListener("pointercancel", stopScrollbarDrag);
+  syncScrollbar();
+
+  let startX = 0;
+  let startY = 0;
+  let startScrollLeft = 0;
+  let isHorizontalDrag = false;
+
+  container.addEventListener("touchstart", event => {
+    if (!document.body.classList.contains("mobile-mode") || event.touches.length !== 1) return;
+    const touch = event.touches[0];
+    startX = touch.clientX;
+    startY = touch.clientY;
+    startScrollLeft = container.scrollLeft;
+    isHorizontalDrag = false;
+  }, { passive: true });
+
+  container.addEventListener("touchmove", event => {
+    if (!document.body.classList.contains("mobile-mode") || event.touches.length !== 1) return;
+    const touch = event.touches[0];
+    const deltaX = touch.clientX - startX;
+    const deltaY = touch.clientY - startY;
+
+    if (!isHorizontalDrag && Math.abs(deltaX) > 8 && Math.abs(deltaX) > Math.abs(deltaY)) {
+      isHorizontalDrag = true;
+    }
+    if (isHorizontalDrag) {
+      event.preventDefault();
+      container.scrollLeft = startScrollLeft - deltaX;
+    }
+  }, { passive: false });
+
+  container.addEventListener("touchend", () => {
+    isHorizontalDrag = false;
+  }, { passive: true });
+
+  let pointerStartX = 0;
+  let pointerStartY = 0;
+  let pointerStartScrollLeft = 0;
+  let pointerDragging = false;
+
+  container.addEventListener("pointerdown", event => {
+    if (!document.body.classList.contains("mobile-mode") || event.pointerType === "mouse") return;
+    pointerStartX = event.clientX;
+    pointerStartY = event.clientY;
+    pointerStartScrollLeft = container.scrollLeft;
+    pointerDragging = false;
+  });
+
+  container.addEventListener("pointermove", event => {
+    if (!document.body.classList.contains("mobile-mode") || event.pointerType === "mouse") return;
+    const deltaX = event.clientX - pointerStartX;
+    const deltaY = event.clientY - pointerStartY;
+    if (!pointerDragging && Math.abs(deltaX) > 8 && Math.abs(deltaX) > Math.abs(deltaY)) {
+      pointerDragging = true;
+      container.setPointerCapture?.(event.pointerId);
+    }
+    if (pointerDragging) {
+      event.preventDefault();
+      container.scrollLeft = pointerStartScrollLeft - deltaX;
+    }
+  });
+
+  const stopPointerDrag = event => {
+    if (pointerDragging) container.releasePointerCapture?.(event.pointerId);
+    pointerDragging = false;
+  };
+  container.addEventListener("pointerup", stopPointerDrag);
+  container.addEventListener("pointercancel", stopPointerDrag);
+}
+
+function initEstimationToggle() {
+  const card = document.getElementById("estimationCard");
+  const toggle = document.getElementById("btnToggleEstimation");
+  const content = document.getElementById("estimationContent");
+  if (!card || !toggle || !content) return;
+
+  const optionalInputs = ["inCreatinine", "inKneeHeight", "inUlnaLength", "inCalfCirc", "inArmCirc"];
+
+  const setEnabled = enabled => {
+    card.classList.toggle("estimation-inactive", !enabled);
+    content.hidden = !enabled;
+    content.setAttribute("aria-hidden", enabled ? "false" : "true");
+    toggle.checked = enabled;
+    toggle.setAttribute("aria-label", enabled ? "取消勾選以停用身高與腎功能推估" : "勾選以啟用身高與腎功能推估");
+    optionalInputs.forEach(id => {
+      const input = document.getElementById(id);
+      if (input) input.disabled = !enabled;
+    });
+    if (enabled) calcAssessment();
+  };
+
+  toggle.addEventListener("change", () => setEnabled(toggle.checked));
+  setEnabled(false);
+}
 
 // ==========================================
 // 0. 手機版 / 電腦版自動辨識與切換
@@ -102,6 +287,9 @@ function switchTab(target) {
   document.querySelectorAll(".tab-content").forEach(content => {
     content.classList.toggle("active", content.id === target);
   });
+  if (target === "tab-composition") {
+    updateAllCompositionNutrientSummary();
+  }
 }
 
 function initTabs() {
@@ -130,10 +318,12 @@ function initAssessment() {
     if (el) {
       el.addEventListener("input", () => {
         calcAssessment();
+        if (id === "inWeight") calcExchangeTotals();
         syncSidebarClientCard();
       });
       el.addEventListener("change", () => {
         calcAssessment();
+        if (id === "inWeight") calcExchangeTotals();
         syncSidebarClientCard();
       });
     }
@@ -144,14 +334,17 @@ function initAssessment() {
     inTargetKcal.addEventListener("input", syncSidebarClientCard);
   }
 
+
+
   document.getElementById("btnApplyTdee").addEventListener("click", () => {
     const tdeeText = document.getElementById("valTdee").innerText;
     const tdee = parseFloat(tdeeText) || 2000;
-    document.getElementById("inTargetKcal").value = Math.round(tdee);
+    const roundedTdee = roundTo50Kcal(tdee);
+    document.getElementById("inTargetKcal").value = roundedTdee;
     calcMacroTargets();
     calcExchangeTotals();
     syncSidebarClientCard();
-    alert(`已將 TDEE (${Math.round(tdee)} kcal) 套用至第 2 頁目標熱量！`);
+    alert(`已將 TDEE (${Math.round(tdee)} kcal → 取整為 ${roundedTdee} kcal) 套用至第 2 頁目標熱量！`);
   });
 
   calcAssessment();
@@ -189,7 +382,108 @@ function resetNewClient() {
 
 function saveClientData() {
   const name = document.getElementById("inName")?.value || "個案";
-  alert(`個案【${name}】的評估與菜單資料已成功儲存！`);
+  if (typeof saveUserDataForCurrentUser === "function") {
+    const success = saveUserDataForCurrentUser();
+    const user = typeof getCurrentAuthUser === "function" ? getCurrentAuthUser() : null;
+    const uname = user ? user.username : "當前帳號";
+    if (success) {
+      if (typeof saveNamedCaseForCurrentUser === "function") {
+        const caseResult = saveNamedCaseForCurrentUser(name);
+        if (caseResult && caseResult.success) {
+          alert(`已成功將個案【${caseResult.name}】的評估與菜單資料儲存至帳號【${uname}】！`);
+          return;
+        }
+        if (caseResult && caseResult.reason === "limit") {
+          alert("目前資料已更新，但個案存檔已達 3 筆上限，請先刪除舊存檔再新增。");
+          return;
+        }
+      }
+      alert(`已成功將個案【${name}】的評估與菜單資料儲存至帳號【${uname}】！`);
+      return;
+    }
+  }
+  alert(`個案【${name}】的評估與菜單資料已儲存！`);
+}
+
+function openSavedCasesModal() {
+  const user = typeof getCurrentAuthUser === "function" ? getCurrentAuthUser() : null;
+  if (!user) {
+    alert("請先登入會員帳號，再使用個案存檔功能。");
+    return;
+  }
+  const username = document.getElementById("savedCasesUsername");
+  if (username) username.innerText = user.username;
+  renderSavedCasesList();
+  openModal("modalSavedCases");
+}
+
+function renderSavedCasesList() {
+  const list = document.getElementById("savedCasesList");
+  if (!list || typeof getSavedCasesForCurrentUser !== "function") return;
+  const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+  }[char]));
+  const cases = getSavedCasesForCurrentUser();
+  if (cases.length === 0) {
+    list.innerHTML = '<div style="padding:20px;text-align:center;color:#64748b;">目前帳號尚無個案存檔</div>';
+    return;
+  }
+  list.innerHTML = cases.map(savedCase => `
+    <div class="saved-case-row">
+      <div>
+        <strong>${escapeHtml(savedCase.name)}</strong>
+        <small>更新時間：${escapeHtml(new Date(savedCase.updatedAt).toLocaleString("zh-TW"))}</small>
+      </div>
+      <div class="saved-case-actions">
+        <button class="btn btn-teal" type="button" onclick="loadSavedCase('${escapeHtml(savedCase.id)}')">載入</button>
+        <button class="btn btn-danger" type="button" onclick="deleteSavedCase('${escapeHtml(savedCase.id)}')">刪除</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function saveNamedCase() {
+  const input = document.getElementById("savedCaseName");
+  const defaultName = document.getElementById("inName")?.value || "未命名個案";
+  const caseName = (input?.value || defaultName).trim();
+  if (!caseName) {
+    alert("請輸入個案存檔名稱。");
+    return;
+  }
+  if (typeof saveNamedCaseForCurrentUser !== "function") {
+    alert("個案存檔功能尚未載入，請重新整理頁面後再試。");
+    return;
+  }
+  const result = saveNamedCaseForCurrentUser(caseName);
+  if (!result || !result.success) {
+    if (result && result.reason === "limit") {
+      alert("每個登入帳號最多只能儲存 3 個個案，請先刪除舊存檔再新增。");
+    } else {
+      alert("個案存檔失敗，請確認目前已登入。");
+    }
+    return;
+  }
+  if (input) input.value = "";
+  renderSavedCasesList();
+  alert(`已儲存個案存檔「${result.name}」。`);
+}
+
+function loadSavedCase(caseId) {
+  if (typeof loadNamedCaseForCurrentUser !== "function" || !loadNamedCaseForCurrentUser(caseId)) {
+    alert("找不到此個案存檔。");
+    return;
+  }
+  closeModal("modalSavedCases");
+  switchTab("tab-assessment");
+  alert("個案存檔已載入。");
+}
+
+function deleteSavedCase(caseId) {
+  if (!confirm("確定要刪除此個案存檔嗎？")) return;
+  if (typeof deleteNamedCaseForCurrentUser === "function") {
+    deleteNamedCaseForCurrentUser(caseId);
+    renderSavedCasesList();
+  }
 }
 
 function calcAssessment() {
@@ -268,7 +562,7 @@ function calcAssessment() {
   const act = parseFloat(document.getElementById("inActivity").value) || 1.3;
   const stress = parseFloat(document.getElementById("inStress").value) || 1.0;
   const tdee = Math.round(bee * act * stress);
-  document.getElementById("valTdee").innerText = `${tdee} kcal`;
+  document.getElementById("valTdee").innerText = `${tdee} kcal (${roundTo50Kcal(tdee)})`;
 
   // 臨床速算按鈕動態熱量生成
   renderQuickCalcButtons(ibw, weight);
@@ -814,25 +1108,25 @@ function calcExchangeTotals() {
     const elF = document.getElementById(`row_f_${idx}`);
     const elC = document.getElementById(`row_c_${idx}`);
     const elK = document.getElementById(`row_kcal_${idx}`);
-    if (elP) elP.innerText = Math.round(rowP);
-    if (elF) elF.innerText = Math.round(rowF);
-    if (elC) elC.innerText = Math.round(rowC);
-    if (elK) elK.innerText = Math.round(rowKcal);
+    if (elP) elP.innerText = formatNutrientVal(rowP);
+    if (elF) elF.innerText = formatNutrientVal(rowF);
+    if (elC) elC.innerText = formatNutrientVal(rowC);
+    if (elK) elK.innerText = formatNutrientVal(rowKcal);
   });
 
   // 更新下方加總列
-  document.getElementById("sumTotalEx").innerText = totalEx.toFixed(1);
-  document.getElementById("sumB").innerText = sumB.toFixed(1);
-  document.getElementById("sumMs").innerText = sumMs.toFixed(1);
-  document.getElementById("sumL").innerText = sumL.toFixed(1);
-  document.getElementById("sumAs").innerText = sumAs.toFixed(1);
-  document.getElementById("sumD").innerText = sumD.toFixed(1);
-  document.getElementById("sumNs").innerText = sumNs.toFixed(1);
+  document.getElementById("sumTotalEx").innerText = formatNutrientVal(totalEx);
+  document.getElementById("sumB").innerText = formatNutrientVal(sumB);
+  document.getElementById("sumMs").innerText = formatNutrientVal(sumMs);
+  document.getElementById("sumL").innerText = formatNutrientVal(sumL);
+  document.getElementById("sumAs").innerText = formatNutrientVal(sumAs);
+  document.getElementById("sumD").innerText = formatNutrientVal(sumD);
+  document.getElementById("sumNs").innerText = formatNutrientVal(sumNs);
 
-  document.getElementById("sumProteinGrams").innerText = `${Math.round(totalP)}`;
-  document.getElementById("sumFatGrams").innerText = `${Math.round(totalF)}`;
-  document.getElementById("sumCarbGrams").innerText = `${Math.round(totalC)}`;
-  document.getElementById("sumTotalCalories").innerText = `${Math.round(totalKcal)}`;
+  document.getElementById("sumProteinGrams").innerText = formatNutrientVal(totalP);
+  document.getElementById("sumFatGrams").innerText = formatNutrientVal(totalF);
+  document.getElementById("sumCarbGrams").innerText = formatNutrientVal(totalC);
+  document.getElementById("sumTotalCalories").innerText = formatNutrientVal(totalKcal);
 
   // 4-9-4 修正熱量與百分比
   const macroKcal = (totalC * 4) + (totalP * 4) + (totalF * 9);
@@ -844,6 +1138,19 @@ function calcExchangeTotals() {
   document.getElementById("pctProtein").innerText = `${pctP.toFixed(1)} %`;
   document.getElementById("pctFat").innerText = `${pctF.toFixed(1)} %`;
   document.getElementById("pctTotal").innerText = `${Math.round(macroKcal)} kcal`;
+
+  // 計算每公斤體重蛋白質 (蛋白質 g / 實際體重 kg)
+  const userWeight = parseFloat(document.getElementById("inWeight")?.value) || 0;
+  const proPerKgEl = document.getElementById("valProteinPerKg");
+
+  if (proPerKgEl) {
+    if (userWeight > 0) {
+      const proPerKg = totalP / userWeight;
+      proPerKgEl.innerText = `${proPerKg.toFixed(2)} g/kg`;
+    } else {
+      proPerKgEl.innerText = "— g/kg";
+    }
+  }
 
   const formulaEl = document.getElementById("caloricFormulaDesc");
   if (formulaEl) formulaEl.innerText = "";
@@ -921,6 +1228,7 @@ function applyDaySettings() {
   updateAllCompositionNutrientSummary();
 }
 function initMenu() {
+  sortMenuRecipesByMealOrder();
   document.getElementById("cboMealFilter").addEventListener("change", () => {
     renderMenuRecipes();
     updateMealChipsBar();
@@ -1286,6 +1594,23 @@ function renderMenuRecipes() {
     `;
   }).join("");
 
+  if (filtered.length === 0) {
+    const currentMealName = document.getElementById("cboMealFilter").value;
+    const targetMealText = currentMealName === "全部" ? "當前天數" : `【${currentMealName}】`;
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="8" style="text-align: center; padding: 32px 16px; background: #f8fafc; border-radius: 8px;">
+          <div style="font-size: 15px; color: #64748b; margin-bottom: 12px;">
+            📝 第 ${currentMenuDay} 天 ${targetMealText} 目前尚未開立任何食材
+          </div>
+          <button type="button" class="btn btn-teal" style="font-size: 14px; padding: 8px 18px; border-radius: 6px; box-shadow: 0 2px 6px rgba(13,148,136,0.25);" onclick="addNewRecipeItem()">
+            ➕ 立即新增第一筆餐次與食材
+          </button>
+        </td>
+      </tr>
+    `;
+  }
+
   // 更新表格 Footer 加總列
   const elEx = document.getElementById("recipeSumEx");
   const elWeight = document.getElementById("recipeSumWeight");
@@ -1340,8 +1665,9 @@ function renderMenuRecipes() {
  * 依據菜單開立的食材(克數)進行加總，並將菜單食材逐一詳細列於營養成分資料庫介面中
  */
 function updateAllCompositionNutrientSummary() {
+  const dayRecipes = menuRecipes.filter(r => (r.day || 1) === currentMenuDay);
   const sum = {
-    count: menuRecipes.length,
+    count: dayRecipes.length,
     kcal: 0,
     protein: 0,
     fat: 0,
@@ -1371,7 +1697,8 @@ function updateAllCompositionNutrientSummary() {
     folate: 0
   };
 
-  const rowsHtml = currentDayRecipes.map((r, idx) => {
+  const rowsHtml = dayRecipes.map((r) => {
+    const realIdx = menuRecipes.indexOf(r);
     const nut = calculateRecipeNutrients(r.food, r.category, r.rawWeight, r.ex, r.sampleName);
     sum.kcal += (nut.kcal || 0);
     sum.protein += (nut.protein || 0);
@@ -1411,7 +1738,7 @@ function updateAllCompositionNutrientSummary() {
             <span class="badge" style="background: ${r.sampleName ? '#ecfdf5' : '#f1f5f9'}; color: ${r.sampleName ? '#047857' : '#334155'}; border: 1px solid ${r.sampleName ? '#6ee7b7' : '#cbd5e1'}; font-size: 11px; padding: 2px 6px; white-space: nowrap;" title="${r.sampleName ? '使用者指定選用樣品' : '系統自動智慧比對'}">
               ${r.sampleName ? '🎯 ' : '📖 '}${nut.matchedName || '食物代換估算'}
             </span>
-            <button type="button" class="btn btn-outline" style="padding: 1px 7px; font-size: 11px; border-radius: 4px; white-space: nowrap;" onclick="openSampleSelectorModal(${idx})" title="搜尋並選取不同的樣品">🔍 選取</button>
+            <button type="button" class="btn btn-outline" style="padding: 1px 7px; font-size: 11px; border-radius: 4px; white-space: nowrap;" onclick="openSampleSelectorModal(${realIdx})" title="搜尋並選取不同的樣品">🔍 選取</button>
           </div>
         </td>
         <td style="text-align: right; font-weight: 600;">${r.rawWeight}</td>
@@ -1811,10 +2138,10 @@ function updateMenuSummaryCards() {
 function updateRecipeMeal(index, val) {
   if (menuRecipes[index]) {
     menuRecipes[index].meal = val;
-    const curFilter = document.getElementById("cboMealFilter").value;
-    if (curFilter !== "全部" && curFilter !== val) {
-      renderMenuRecipes();
-    }
+    sortMenuRecipesByMealOrder();
+    renderMenuRecipes();
+    updateMealChipsBar();
+    updateAllCompositionNutrientSummary();
   }
 }
 
@@ -2367,7 +2694,8 @@ function addCustomRecipeItem() {
     color: ""
   };
 
-  menuRecipes.unshift(newItem);
+  menuRecipes.push(newItem);
+  sortMenuRecipesByMealOrder();
   renderMenuRecipes();
 }
 
@@ -2399,7 +2727,15 @@ function filterFoodQuery() {
   document.getElementById("lblQueryCount").innerText = filtered.length;
   const tbody = document.getElementById("queryResultBody");
 
-  tbody.innerHTML = filtered.map(item => {
+  if (filtered.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="11" style="text-align: center; color: #94a3b8; padding: 36px 16px; font-size: 14px;">查無符合的食物代換項目，請更換搜尋關鍵字或分類</td></tr>';
+    return;
+  }
+
+  // 呈現前 150 筆以保證極致流暢度與穩定度
+  const displayItems = filtered.slice(0, 150);
+
+  tbody.innerHTML = displayItems.map(item => {
     const cooked = item.cookedWeight ? ` (熟 ${item.cookedWeight}g)` : "";
     return `
       <tr ondblclick="addQueryItemToMenu('${item.foodName}', '${item.category}', ${item.rawWeight})">
@@ -2457,6 +2793,8 @@ function addQueryItemToMenu(foodName, category, rawWeight) {
 // ==========================================
 // 6. 商業配方庫彈窗
 // ==========================================
+const formulaQuantities = {};
+
 function initFormulas() {
   const btn = document.getElementById("btnOpenFormulaWindow");
   if (btn) {
@@ -2472,9 +2810,17 @@ function initFormulas() {
 function renderFormulasTable(list) {
   if (!Array.isArray(list)) return;
 
-  const rowHtml = list.map(f => `
+  const rowHtml = list.map((f, index) => {
+    const formulaKey = String(f.name).replace(/"/g, "&quot;");
+    const quantity = Math.max(0, Math.floor(Number(formulaQuantities[f.name]) || 0));
+    return `
     <tr>
       <td><strong style="color: #4338ca; font-size: 14px;">${f.name}</strong></td>
+      <td>
+        <input class="formula-quantity-input" type="number" min="0" step="1"
+          value="${quantity}" aria-label="${formulaKey}數量"
+          oninput="updateFormulaQuantity('${formulaKey}', this.value, this)">
+      </td>
       <td><span class="badge" style="background:#e0e7ff; color:#3730a3; font-weight:600;">${f.spec}</span></td>
       <td class="val-green" style="font-weight:700;">${f.p}</td>
       <td class="val-orange" style="font-weight:700;">${f.f}</td>
@@ -2482,19 +2828,61 @@ function renderFormulasTable(list) {
       <td class="val-blue" style="font-weight:700; font-size: 13px;">${f.kcal}</td>
       <td class="text-muted" style="font-size: 12px;">${f.note}</td>
     </tr>
-  `).join("");
+  `;
+  }).join("");
 
   // 渲染第 5 頁主畫面表格
   const pageTbody = document.getElementById("pageFormulaTableBody");
   if (pageTbody) {
-    pageTbody.innerHTML = rowHtml || `<tr><td colspan="7" class="text-center text-muted" style="padding: 24px;">查無符合的商業配方</td></tr>`;
+    pageTbody.innerHTML = rowHtml || `<tr><td colspan="8" class="text-center text-muted" style="padding: 24px;">查無符合的商業配方</td></tr>`;
+    renderFormulaSummary("pageFormulaSummary");
   }
 
   // 同步彈窗表格 (若彈窗仍被調用)
   const modalTbody = document.getElementById("formulaTableBody");
   if (modalTbody) {
     modalTbody.innerHTML = rowHtml;
+    renderFormulaSummary("formulaSummary");
   }
+}
+
+function updateFormulaQuantity(name, value, input) {
+  const quantity = Math.max(0, Math.floor(Number(value) || 0));
+  formulaQuantities[name] = quantity;
+  if (input) input.value = quantity;
+  renderFormulaSummary("pageFormulaSummary");
+  renderFormulaSummary("formulaSummary");
+}
+
+function renderFormulaSummary(elementId) {
+  const summary = document.getElementById(elementId);
+  if (!summary || typeof COMMERCIAL_FORMULAS_DB === "undefined") return;
+
+  const totals = COMMERCIAL_FORMULAS_DB.reduce((result, formula) => {
+    const quantity = Number(formulaQuantities[formula.name]) || 0;
+    result.kcal += formula.kcal * quantity;
+    result.p += formula.p * quantity;
+    result.f += formula.f * quantity;
+    result.c += formula.c * quantity;
+    return result;
+  }, { kcal: 0, p: 0, f: 0, c: 0 });
+
+  const proteinKcal = totals.p * 4;
+  const fatKcal = totals.f * 9;
+  const carbKcal = totals.c * 4;
+  const macroKcal = proteinKcal + fatKcal + carbKcal;
+  const percent = value => macroKcal > 0 ? `${(value / macroKcal * 100).toFixed(1)}%` : "0.0%";
+
+  summary.innerHTML = `
+    <tr>
+      <td colspan="3" class="formula-summary-title">數量加總營養摘要</td>
+      <td class="formula-total-protein">蛋白質：${totals.p.toFixed(1)} g（${percent(proteinKcal)}）</td>
+      <td class="formula-total-fat">脂肪：${totals.f.toFixed(1)} g（${percent(fatKcal)}）</td>
+      <td class="formula-total-carb">醣類：${totals.c.toFixed(1)} g（${percent(carbKcal)}）</td>
+      <td class="formula-total-kcal">總熱量：${totals.kcal.toFixed(1)} kcal</td>
+      <td></td>
+    </tr>
+  `;
 }
 
 function filterFormulasPage() {
@@ -2667,7 +3055,10 @@ function getPrescriptionReportHtml() {
   const weight = document.getElementById("inWeight")?.value || "—";
   const bmi = document.getElementById("valBmi")?.innerText || "—";
   const ibw = document.getElementById("valIbw")?.innerText || "—";
-  const egfr = document.getElementById("valEgfr")?.innerText || "—";
+  const estimationEnabled = document.getElementById("btnToggleEstimation")?.checked === true;
+  const egfr = estimationEnabled
+    ? (document.getElementById("valEgfr")?.innerText || "—")
+    : "";
   const actLevel = document.getElementById("cboActivity")?.options[document.getElementById("cboActivity")?.selectedIndex]?.text || "輕度工作";
   const diseaseNote = isDiseaseMode ? "疾病飲食模式 (自由調配)" : "標準健康平衡模式";
 
@@ -2676,9 +3067,9 @@ function getPrescriptionReportHtml() {
   const targetCarbGrams = parseFloat(document.getElementById("lblTargetCarbGrams")?.innerText) || 0;
   const targetFatGrams = parseFloat(document.getElementById("lblTargetFatGrams")?.innerText) || 0;
   const targetProtGrams = parseFloat(document.getElementById("lblTargetProteinGrams")?.innerText) || 0;
-  const targetCarbPct = document.getElementById("inRatioCarb")?.value || "—";
-  const targetFatPct = document.getElementById("inRatioFat")?.value || "—";
-  const targetProtPct = document.getElementById("inRatioProtein")?.value || "—";
+  const targetCarbPct = document.getElementById("inRatioC")?.value || "0";
+  const targetFatPct = document.getElementById("inRatioF")?.value || "0";
+  const targetProtPct = document.getElementById("inRatioP")?.value || "0";
 
   // 食物代換表實際設計數值
   const actualProtGrams = parseFloat(document.getElementById("sumProteinGrams")?.innerText) || 0;
@@ -2708,60 +3099,70 @@ function getPrescriptionReportHtml() {
     `;
   }).join("");
 
-  // 4. 客製化菜單開立明細（依餐次分組，含生重克數與份數）
-  const mealGroups = {};
-  menuRecipes.forEach(r => {
-    const m = r.meal || "其他";
-    if (!mealGroups[m]) mealGroups[m] = [];
-    mealGroups[m].push(r);
-  });
-
-  let menuDetailsHtml = "";
-  let menuRowsHtml = "";
+  // 4. 客製化菜單開立明細（依天數、餐次分組，含生重克數與份數）
   const formatMenuPortion = (value) => {
     const number = Number(value) || 0;
     return Number.isInteger(number) ? String(number) : number.toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
   };
   const formatMenuWeight = (value) => String(Math.ceil(Number(value) || 0));
-  activeMeals.forEach(m => {
-    const items = mealGroups[m.name] || [];
-    if (items.length > 0) {
+  const reportDayCount = Math.max(
+    Number(totalMenuDays) || 1,
+    ...menuRecipes.map(item => Number(item.day) || 1)
+  );
+  const menuDetailsHtml = Array.from({ length: reportDayCount }, (_, index) => {
+    const day = index + 1;
+    const dayRecipes = menuRecipes.filter(item => (Number(item.day) || 1) === day);
+    const mealGroups = {};
+    dayRecipes.forEach(item => {
+      const meal = item.meal || "其他";
+      if (!mealGroups[meal]) mealGroups[meal] = [];
+      mealGroups[meal].push(item);
+    });
+
+    let menuRowsHtml = "";
+    activeMeals.forEach(mealDefinition => {
+      const items = mealGroups[mealDefinition.name] || [];
+      if (items.length === 0) return;
+
       let rowIndex = 0;
       groupPrintableMenuItems(items).forEach(group => {
-        group.items.forEach((it, groupIndex) => {
+        group.items.forEach((item, groupIndex) => {
           menuRowsHtml += `
-          <tr>
-            ${rowIndex === 0 ? `<td rowspan="${items.length}" style="padding:6px 8px;border:1px solid #cbd5e1;font-weight:600;vertical-align:middle;">${m.name}</td>` : ""}
-            ${groupIndex === 0 ? `<td rowspan="${group.items.length}" style="padding:6px 8px;border:1px solid #cbd5e1;vertical-align:middle;">${group.name || "—"}</td>` : ""}
-            <td style="padding:6px 8px;border:1px solid #cbd5e1;">${it.food || ""}</td>
-            <td style="padding:6px 8px;border:1px solid #cbd5e1;text-align:right;white-space:nowrap;">${formatMenuPortion(it.ex)}</td>
-            <td style="padding:6px 8px;border:1px solid #cbd5e1;text-align:right;white-space:nowrap;">${formatMenuWeight(it.rawWeight)}</td>
-          </tr>
-        `;
+            <tr>
+              ${rowIndex === 0 ? `<td rowspan="${items.length}" style="padding:6px 8px;border:1px solid #cbd5e1;font-weight:600;vertical-align:middle;">${mealDefinition.name}</td>` : ""}
+              ${groupIndex === 0 ? `<td rowspan="${group.items.length}" style="padding:6px 8px;border:1px solid #cbd5e1;vertical-align:middle;">${group.name || "—"}</td>` : ""}
+              <td style="padding:6px 8px;border:1px solid #cbd5e1;">${item.food || ""}</td>
+              <td style="padding:6px 8px;border:1px solid #cbd5e1;text-align:right;white-space:nowrap;">${formatMenuPortion(item.ex)}</td>
+              <td style="padding:6px 8px;border:1px solid #cbd5e1;text-align:right;white-space:nowrap;">${formatMenuWeight(item.rawWeight)}</td>
+            </tr>
+          `;
           rowIndex += 1;
         });
       });
-    }
-  });
+    });
 
-  if (menuRowsHtml) {
-    menuDetailsHtml = `
-      <table style="width:100%;border-collapse:collapse;margin-bottom:12px;font-size:12px;">
-        <thead>
-          <tr style="background:#f1f5f9;">
-            <th style="padding:6px 8px;border:1px solid #cbd5e1;text-align:left;">餐次</th>
-            <th style="padding:6px 8px;border:1px solid #cbd5e1;text-align:left;">菜名</th>
-            <th style="padding:6px 8px;border:1px solid #cbd5e1;text-align:left;">食材名稱</th>
-            <th style="padding:6px 8px;border:1px solid #cbd5e1;text-align:right;">份數 (Ex)</th>
-            <th style="padding:6px 8px;border:1px solid #cbd5e1;text-align:right;">克數 (g)</th>
-          </tr>
-        </thead>
-        <tbody>${menuRowsHtml}</tbody>
-      </table>
+    const dayContent = menuRowsHtml
+      ? `
+        <table style="width:100%;border-collapse:collapse;margin-bottom:12px;font-size:12px;">
+          <thead>
+            <tr style="background:#f1f5f9;">
+              <th style="padding:6px 8px;border:1px solid #cbd5e1;text-align:left;">餐次</th>
+              <th style="padding:6px 8px;border:1px solid #cbd5e1;text-align:left;">菜名</th>
+              <th style="padding:6px 8px;border:1px solid #cbd5e1;text-align:left;">食材名稱</th>
+              <th style="padding:6px 8px;border:1px solid #cbd5e1;text-align:right;">份數 (Ex)</th>
+              <th style="padding:6px 8px;border:1px solid #cbd5e1;text-align:right;">克數 (g)</th>
+            </tr>
+          </thead>
+          <tbody>${menuRowsHtml}</tbody>
+        </table>
+      `
+      : '<div style="text-align:center;color:#94a3b8;padding:16px;">本日尚未開立食材</div>';
+
+    return `
+      <div style="font-size:13px;font-weight:bold;color:#0f766e;margin:10px 0 6px;">第 ${day} 天</div>
+      ${dayContent}
     `;
-  } else {
-    menuDetailsHtml = '<div style="text-align:center;color:#94a3b8;padding:16px;">目前菜單尚未開立食材</div>';
-  }
+  }).join("");
 
   // 5. 食品營養成分資料庫加總 (2025 官方資料庫依生重精確換算)
   const compSum = {
@@ -2850,8 +3251,8 @@ function getPrescriptionReportHtml() {
         <tr>
           <th style="background:#f1f5f9;padding:6px 8px;border:1px solid #cbd5e1;">活動量度</th>
           <td style="padding:6px 8px;border:1px solid #cbd5e1;">${actLevel}</td>
-          <th style="background:#f1f5f9;padding:6px 8px;border:1px solid #cbd5e1;">腎功能 (eGFR)</th>
-          <td style="padding:6px 8px;border:1px solid #cbd5e1;">${egfr} ml/min</td>
+          <th style="background:#f1f5f9;padding:6px 8px;border:1px solid #cbd5e1;">${estimationEnabled ? "腎功能 (eGFR)" : ""}</th>
+          <td style="padding:6px 8px;border:1px solid #cbd5e1;">${estimationEnabled ? `${egfr} ml/min` : ""}</td>
           <th style="background:#f1f5f9;padding:6px 8px;border:1px solid #cbd5e1;">飲食模式</th>
           <td style="padding:6px 8px;border:1px solid #cbd5e1;font-size:11.5px;color:#0f766e;">${diseaseNote}</td>
         </tr>
@@ -3265,7 +3666,10 @@ function insertRecipeItemAfter(index) {
   };
 
   menuRecipes.splice(index + 1, 0, newItem);
+  sortMenuRecipesByMealOrder();
   renderMenuRecipes();
+  updateMealChipsBar();
+  updateAllCompositionNutrientSummary();
 }
 
 /**
@@ -3666,4 +4070,28 @@ function nextGuidedStep() {
     switchTab("tab-menu");
     alert("🎉 恭喜！引導式菜單設計已順序完成！\n\n已為您切換至「菜單開立」分頁，您可檢視完整菜單、調整克數與菜名，或查看營養素比對。");
   }
+}
+
+
+function addNewRecipeItem() {
+  let meal = document.getElementById("cboMealFilter") ? document.getElementById("cboMealFilter").value : "早餐";
+  if (meal === "全部") meal = "早餐";
+
+  const newItem = {
+    day: currentMenuDay,
+    meal: meal,
+    dish: "",
+    food: "",
+    category: "自訂食材",
+    ex: 1,
+    rawWeight: 100,
+    color: "白色",
+    sampleName: null
+  };
+
+  menuRecipes.push(newItem);
+  sortMenuRecipesByMealOrder();
+  renderMenuRecipes();
+  updateMealChipsBar();
+  updateAllCompositionNutrientSummary();
 }
