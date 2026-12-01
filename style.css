@@ -1073,12 +1073,14 @@ body:not(.mobile-mode) .exchange-table td {
 
 
 /* 欄位寬度智慧分配 */
-.exchange-table .col-category { min-width: 145px; width: 16%; }
-.exchange-table .col-macro { min-width: 62px; width: 5.5%; }
-.exchange-table .col-design-ex { min-width: 70px; width: 7%; }
-.exchange-table .col-meal-ex { min-width: 52px; width: 5.5%; }
-.exchange-table .col-total-macro { min-width: 82px; width: 7.5%; }
-.exchange-table .col-total-kcal { min-width: 85px; width: 8%; }
+.exchange-table .col-category { min-width: 145px; width: 15.5%; }
+.exchange-table .col-macro { min-width: 58px; width: 5.2%; }
+.exchange-table .col-macro-p-col { min-width: 68px; width: 6.5%; }
+.exchange-table .col-design-ex { min-width: 68px; width: 6.8%; }
+.exchange-table .col-meal-ex { min-width: 50px; width: 5.2%; }
+.exchange-table .col-total-macro { min-width: 66px; width: 6.5%; }
+.exchange-table .col-total-p-col { min-width: 82px; width: 82px; }
+.exchange-table .col-total-kcal { min-width: 82px; width: 8.5%; }
 
 .exchange-table th,
 .exchange-table td {
@@ -1116,6 +1118,10 @@ body:not(.mobile-mode) .exchange-table td {
   padding: 6px 3px !important;
   font-size: 12.5px !important;
   overflow: hidden;
+}
+
+.col-total-p {
+  white-space: nowrap !important;
 }
 
 /* 每份三大營養素子表頭 */
