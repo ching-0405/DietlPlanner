@@ -1155,7 +1155,7 @@ body:not(.mobile-mode) .exchange-table td {
 .exchange-table input.cell-input {
   width: 100%;
   max-width: 100%;
-  text-align: center;
+  text-align: center !important;
   padding: 4px 2px;
   border: 1px solid #94a3b8;
   border-radius: 4px;
@@ -1164,6 +1164,14 @@ body:not(.mobile-mode) .exchange-table td {
   height: 32px;
   color: #0f172a;
   box-sizing: border-box;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.exchange-table input.cell-input::-webkit-outer-spin-button,
+.exchange-table input.cell-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 
 @media (min-width: 768px) {
