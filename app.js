@@ -2285,6 +2285,7 @@ function updateRecipeRawWeight(index, val) {
 function getSeasoningCategory(foodName) {
   const n = String(foodName || "").trim().toLowerCase();
   if (!n) return "";
+  if (n.includes("洋蔥")) return "";
 
   if (
     n.includes("蔥") || n.includes("青蔥") || n.includes("蔥花") ||
@@ -2316,8 +2317,8 @@ function normalizeFoodCategory(cat, foodName = "") {
   if (c.includes("全穀") || c.includes("雜糧") || c.includes("米") || c.includes("麵") || c.includes("澱粉") || c.includes("根莖")) return "全穀雜糧";
   if (c.includes("豆") || c.includes("魚") || c.includes("蛋") || c.includes("肉") || c.includes("海鮮") || c.includes("家禽")) return "豆魚蛋肉";
   if (c.includes("蔬") || c.includes("菜") || c.includes("菇") || c.includes("藻")) return "蔬菜類";
-  if (c.includes("果")) return "水果類";
   if (c.includes("油") || c.includes("堅果") || c.includes("種子")) return "油脂與堅果種子";
+  if (c.includes("果")) return "水果類";
   return STANDARD_FOOD_CATEGORIES.includes(c) ? c : "自訂食材";
 }
 
@@ -2606,6 +2607,8 @@ function detectFoodColor(foodName, category = "") {
   // 0. 特殊蔬菜專用
   if (name.includes("小白菜")) return "嫩綠色";
   if (name.includes("高麗菜") || name.includes("甘藍") || name.includes("包心菜")) return "粉綠/嫩綠";
+  if (name.includes("紫洋蔥")) return "紫色/黑色";
+  if (name.includes("洋蔥")) return "白色";
 
   // 1. 橙色 (Orange)
   if (name.includes("胡蘿蔔") || name.includes("紅蘿蔔") || name.includes("南瓜") || 
@@ -3835,7 +3838,7 @@ const GUIDED_STEPS = [
     desc: "選擇新鮮季節水果（如蘋果、奇異果、香蕉、芭樂、柑橘等），可規劃於早點、午點或隨餐食用。",
     defaultMeal: "早點",
     categoryFilter: (item) => {
-      return item.category === "水果類" || (item.category && item.category.includes("果"));
+      return item.category === "水果類" || (item.category && item.category.includes("水果"));
     }
   },
   {
