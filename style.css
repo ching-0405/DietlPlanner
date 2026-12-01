@@ -1073,7 +1073,7 @@ body:not(.mobile-mode) .exchange-table td {
 
 
 /* 欄位寬度智慧分配 */
-.exchange-table .col-category { min-width: 145px; width: 15.5%; }
+.exchange-table .col-category { min-width: 190px; width: 190px; }
 .exchange-table .col-macro { min-width: 58px; width: 5.2%; }
 .exchange-table .col-macro-p-col { min-width: 68px; width: 6.5%; }
 .exchange-table .col-design-ex { min-width: 68px; width: 6.8%; }
@@ -1138,11 +1138,11 @@ body:not(.mobile-mode) .exchange-table td {
 .exchange-table td.cat-cell {
   text-align: left;
   font-weight: 700;
-  font-size: 15px;
+  font-size: 14.5px;
   color: #0f172a;
   white-space: nowrap;
-  padding-left: 10px;
-  min-width: 140px;
+  padding: 6px 12px;
+  min-width: 180px;
 }
 
 .exchange-table td.unit-cell {
