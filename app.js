@@ -1309,7 +1309,8 @@ function updateMealChipsBar() {
   }));
   const categoryGroups = [
     { key: "乳品類", label: getDesignedDairyLabel(), matches: category => category.includes("奶") || category.includes("乳") },
-    { key: "全穀雜糧", label: "全穀雜糧", matches: category => category.includes("穀") || category.includes("米食") || category.includes("麵食") || category.includes("低氮") },
+    { key: "全穀雜糧", label: "全穀雜糧", matches: category => category.includes("穀") || category.includes("米食") || category.includes("麵食") },
+    { key: "低氮澱粉", label: "低氮澱粉", matches: category => category.includes("低氮") },
     ...proteinGroups,
     { key: "蔬菜類", label: "蔬菜類", matches: category => category === "蔬菜類" },
     { key: "水果類", label: "水果類", matches: category => category === "水果類" },
@@ -1443,6 +1444,7 @@ function getMenuFoodCategoryKey(category, foodName = "") {
   const normalized = normalizeFoodCategory(category);
   if (normalized === "乳品類") return "乳品類";
   if (normalized === "全穀雜糧") return "全穀雜糧";
+  if (normalized === "低氮澱粉") return "低氮澱粉";
   if (normalized === "豆魚蛋肉") {
     return getProteinExchangeCategory(foodName, category) || getDesignedProteinCategories()[0] || "豆魚蛋肉";
   }
@@ -2313,7 +2315,7 @@ function normalizeFoodCategory(cat, foodName = "") {
   if (c.includes("調味蔬菜")) return "調味蔬菜";
   if (c === "調味" || c.includes("調味料")) return "調味";
   if (c.includes("乳品") || c.includes("奶") || c.includes("乳")) return "乳品類";
-  if (c.includes("低氮")) return "全穀雜糧";
+  if (c.includes("低氮")) return "低氮澱粉";
   if (c.includes("全穀") || c.includes("雜糧") || c.includes("米") || c.includes("麵") || c.includes("澱粉") || c.includes("根莖")) return "全穀雜糧";
   if (c.includes("豆") || c.includes("魚") || c.includes("蛋") || c.includes("肉") || c.includes("海鮮") || c.includes("家禽")) return "豆魚蛋肉";
   if (c.includes("蔬") || c.includes("菜") || c.includes("菇") || c.includes("藻")) return "蔬菜類";
@@ -2325,6 +2327,7 @@ function normalizeFoodCategory(cat, foodName = "") {
 const STANDARD_FOOD_CATEGORIES = [
   "豆魚蛋肉",
   "全穀雜糧",
+  "低氮澱粉",
   "蔬菜類",
   "調味",
   "調味蔬菜",
