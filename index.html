@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>飲食營養菜單設計系統</title>
-  <link rel="stylesheet" href="style.css?v=20261126-1857">
+  <link rel="stylesheet" href="style.css?v=20261201-102626">
 </head>
 <body>
 
@@ -572,18 +572,19 @@
                 <th colspan="4" class="col-macros-spec">每份三大營養素 (g)</th>
                 <th rowspan="2" class="col-ex">設計份數</th>
                 <th colspan="6" class="col-meals">
-                  各餐次分配份數
-                  <label class="meal-count-selector">餐次：
-                    <select id="mealCountSelect" class="meal-count-select" aria-label="選擇餐次數量">
-                      <option value="1">1</option>
-                      <option value="2">2</option>
-                      <option value="3" selected>3</option>
-                      <option value="4">4</option>
-                      <option value="5">5</option>
-                      <option value="6">6</option>
-                    </select>
-                  </label>
-                  
+                  <div class="meal-header-inner">
+                    <span class="meal-header-title">各餐次分配份數</span>
+                    <label class="meal-count-selector">餐次：
+                      <select id="mealCountSelect" class="meal-count-select" aria-label="選擇餐次數量">
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3" selected>3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                      </select>
+                    </label>
+                  </div>
                 </th>
                 <th rowspan="2" class="col-total-p">蛋白質 (g)</th>
                 <th rowspan="2" class="col-total-f">脂肪 (g)</th>

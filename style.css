@@ -3096,38 +3096,72 @@ body.mobile-mode .subtotal-title {
 }
 
 
-/* 餐次選擇器樣式放大優化 (電腦版與手機版) */
+/* 餐次選擇器樣式與防溢出優化 (電腦版與手機版) */
+.exchange-table thead .header-main th.col-meals {
+  white-space: normal !important;
+  overflow: hidden;
+  padding: 6px 4px !important;
+}
+
+.meal-header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 6px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.meal-header-title {
+  line-height: 1.3;
+  word-break: keep-all;
+}
+
 .meal-count-selector {
-  font-size: 14.5px !important;
+  font-size: 13.5px !important;
   font-weight: 700 !important;
   display: inline-flex !important;
   align-items: center !important;
   gap: 4px !important;
-  margin-left: 6px !important;
+  margin-left: 0 !important;
+  max-width: 100% !important;
+  white-space: nowrap;
 }
 
 .meal-count-select {
-  font-size: 14px !important;
+  font-size: 13.5px !important;
   font-weight: 700 !important;
-  padding: 4px 10px !important;
+  padding: 2px 6px !important;
   border-radius: 6px !important;
   border: 1.5px solid #0d9488 !important;
   background-color: #ffffff !important;
   color: #0f766e !important;
   cursor: pointer !important;
   outline: none !important;
-  min-height: 32px !important;
+  min-height: 28px !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
 }
 
-body.mobile-mode .meal-count-selector,
+body.mobile-mode .meal-count-selector {
+  font-size: 13px !important;
+}
+body.mobile-mode .meal-count-select {
+  font-size: 13px !important;
+  padding: 2px 6px !important;
+  min-height: 28px !important;
+}
+
 @media (max-width: 768px) {
   .meal-count-selector {
-    font-size: 13.5px !important;
+    font-size: 13px !important;
   }
   .meal-count-select {
-    font-size: 13.5px !important;
-    padding: 3px 8px !important;
-    min-height: 30px !important;
+    font-size: 13px !important;
+    padding: 2px 6px !important;
+    min-height: 28px !important;
   }
 }
 
