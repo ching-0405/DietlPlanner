@@ -2164,33 +2164,65 @@ function updateDishName(index, val) {
   if (menuRecipes[index]) menuRecipes[index].dish = val;
 }
 
+const LOW_NITROGEN_STARCH_KEYWORDS = [
+  "冬粉", "粉絲", "粉條", "粉圓", "珍珠", "西谷米", "西米露",
+  "澄粉", "太白粉", "地瓜粉", "樹薯粉", "木薯粉", "玉米粉",
+  "馬鈴薯粉", "蓮藕粉", "藕粉", "葛粉", "蕨餅", "涼粉", "粉皮",
+  "低氮", "低蛋白米", "低蛋白麵", "低蛋白澱粉"
+];
+
+function isLowNitrogenStarchDesigned() {
+  return exchangesData.some(item => item.category === "低氮澱粉" && Number(item.ex) > 0);
+}
+
+function isLowNitrogenStarchFood(foodName) {
+  const n = String(foodName || "").trim().toLowerCase();
+  if (!n) return false;
+  return LOW_NITROGEN_STARCH_KEYWORDS.some(kw => n.includes(kw));
+}
+
+function resolveRecipeCategoryWithLowNitrogen(foodName, fallbackCategory) {
+  if (isLowNitrogenStarchDesigned() && isLowNitrogenStarchFood(foodName)) {
+    return "低氮澱粉";
+  }
+  return fallbackCategory;
+}
+
+function applyFoodNameAutoDetection(recipe, val) {
+  recipe.food = val;
+  const seasoningCategory = getSeasoningCategory(val);
+  const matchedEx = findOfficialFoodExchangeItem(val, recipe.category);
+
+  if (seasoningCategory) {
+    recipe.category = seasoningCategory;
+    recipe.ex = 0;
+    recipe.rawWeight = "";
+  } else if (matchedEx && matchedEx.category) {
+    const resolvedCategory = getProteinExchangeCategory(val, matchedEx.category) || normalizeFoodCategory(matchedEx.category, val);
+    recipe.category = resolveRecipeCategoryWithLowNitrogen(val, resolvedCategory);
+    if (matchedEx.rawWeight > 0) {
+      const exVal = Number(recipe.ex) || 1;
+      recipe.rawWeight = Math.round(matchedEx.rawWeight * exVal * 10) / 10;
+    }
+  } else if (isLowNitrogenStarchDesigned() && isLowNitrogenStarchFood(val)) {
+    recipe.category = "低氮澱粉";
+    if (!recipe.rawWeight || recipe.rawWeight <= 0) {
+      const exVal = Number(recipe.ex) || 1;
+      recipe.rawWeight = 15 * exVal;
+    }
+  } else {
+    const aiCat = detectFoodCategory(val);
+    if (aiCat && (!recipe.category || recipe.category === "自訂食材")) {
+      recipe.category = normalizeFoodCategory(aiCat);
+    }
+  }
+
+  recipe.color = detectFoodColor(val, recipe.category);
+}
+
 function updateFoodName(index, val) {
   if (menuRecipes[index]) {
-    menuRecipes[index].food = val;
-    const seasoningCategory = getSeasoningCategory(val);
-    
-    // 1. 食物類別：若代換表中有此食材優先套用並標準化；若無則使用 AI 自動智慧辨識
-    const matchedEx = findOfficialFoodExchangeItem(val, menuRecipes[index].category);
-    if (seasoningCategory) {
-      menuRecipes[index].category = seasoningCategory;
-      menuRecipes[index].ex = 0;
-      menuRecipes[index].rawWeight = "";
-    } else if (matchedEx && matchedEx.category) {
-      menuRecipes[index].category = getProteinExchangeCategory(val, matchedEx.category) || normalizeFoodCategory(matchedEx.category, val);
-      if (matchedEx.rawWeight > 0) {
-        const exVal = Number(menuRecipes[index].ex) || 1;
-        menuRecipes[index].rawWeight = Math.round(matchedEx.rawWeight * exVal * 10) / 10;
-      }
-    } else {
-      // 食物代換表中沒有的食物，食物類別使用 AI 自動辨識
-      const aiCat = detectFoodCategory(val);
-      if (aiCat && (!menuRecipes[index].category || menuRecipes[index].category === "自訂食材")) {
-        menuRecipes[index].category = normalizeFoodCategory(aiCat);
-      }
-    }
-
-    // 2. 食材顏色：先辨識食材名稱，若無法辨識請空白
-    menuRecipes[index].color = detectFoodColor(val, menuRecipes[index].category);
+    applyFoodNameAutoDetection(menuRecipes[index], val);
 
     // 即時精準同步該列 DOM (使用 id="recipeRow_${index}")
     const row = document.getElementById(`recipeRow_${index}`) || document.querySelectorAll("#menuRecipeTableBody tr")[index];
@@ -2219,30 +2251,7 @@ function updateFoodName(index, val) {
 
 function updateFoodNameAndRender(index, val) {
   if (menuRecipes[index]) {
-    menuRecipes[index].food = val;
-    const seasoningCategory = getSeasoningCategory(val);
-    
-    // 當食物代換表中有此食物名稱時優先連動；無則以 AI 自動辨識分類
-    const matchedEx = findOfficialFoodExchangeItem(val, menuRecipes[index].category);
-    if (seasoningCategory) {
-      menuRecipes[index].category = seasoningCategory;
-      menuRecipes[index].ex = 0;
-      menuRecipes[index].rawWeight = "";
-    } else if (matchedEx && matchedEx.category) {
-      menuRecipes[index].category = getProteinExchangeCategory(val, matchedEx.category) || normalizeFoodCategory(matchedEx.category, val);
-      if (matchedEx.rawWeight > 0) {
-        const exVal = Number(menuRecipes[index].ex) || 1;
-        menuRecipes[index].rawWeight = Math.round(matchedEx.rawWeight * exVal * 10) / 10;
-      }
-    } else {
-      const aiCat = detectFoodCategory(val);
-      if (aiCat && (!menuRecipes[index].category || menuRecipes[index].category === "自訂食材")) {
-        menuRecipes[index].category = normalizeFoodCategory(aiCat);
-      }
-    }
-
-    // 食材顏色：先辨識食材名稱，無法辨識請空白
-    menuRecipes[index].color = detectFoodColor(val, menuRecipes[index].category);
+    applyFoodNameAutoDetection(menuRecipes[index], val);
     renderMenuRecipes();
   }
 }
@@ -3031,7 +3040,7 @@ function addCompositionToMenu(name, category) {
     meal: meal,
     dish: "",
     food: name,
-    category: category,
+    category: resolveRecipeCategoryWithLowNitrogen(name, category),
     ex: 1,
     rawWeight: 100,
     color: "白色"
@@ -3993,7 +4002,7 @@ function addFoodFromWizard(foodName, category, rawWeight) {
     meal: meal,
     dish: "",
     food: foodName,
-    category: category,
+    category: resolveRecipeCategoryWithLowNitrogen(foodName, category),
     ex: 1,
     rawWeight: rawWeight || 100,
     color: color
