@@ -24,7 +24,7 @@ const mealCountMap = {
   6: ["b", "ms", "l", "as", "d", "ns"]
 };
 let currentMenuDay = 1;
-let totalMenuDays = 7;
+let totalMenuDays = 1;
 // 以50大卡為基準：<50捨去，>=50進位至百位
 function roundTo50Kcal(val) {
   const num = Math.round(Number(val) || 0);

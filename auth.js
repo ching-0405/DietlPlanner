@@ -167,7 +167,7 @@ function collectCurrentUserData(user) {
     assessment: assessmentData,
     exchanges: exchangesData,
     activeMealKeys: activeMealKeys,
-    totalMenuDays: typeof totalMenuDays !== "undefined" ? totalMenuDays : 7,
+    totalMenuDays: typeof totalMenuDays !== "undefined" ? totalMenuDays : 1,
     currentMenuDay: typeof currentMenuDay !== "undefined" ? currentMenuDay : 1,
     menuRecipes: typeof menuRecipes !== "undefined" ? menuRecipes : [],
     formulaQuantities: typeof formulaQuantities !== "undefined" ? formulaQuantities : {}
