@@ -2481,6 +2481,7 @@ function detectFoodCategory(foodName) {
   if (!n) return "自訂食材";
   const seasoningCategory = getSeasoningCategory(n);
   if (seasoningCategory) return seasoningCategory;
+  if (n.includes("鴻喜菇")) return "蔬菜類";
 
   // 1. 優先查詢衛福部 261 項食物代換表
   const matchedEx = findOfficialFoodExchangeItem(n);
@@ -2619,6 +2620,7 @@ function detectFoodColor(foodName, category = "") {
 
   // 0. 特殊蔬菜專用
   if (name.includes("鴻喜菇")) return "白色";
+  if (name.includes("蓮霧")) return "紅色";
   if (name.includes("小白菜")) return "嫩綠色";
   if (name.includes("高麗菜") || name.includes("甘藍") || name.includes("包心菜")) return "粉綠/嫩綠";
   if (name.includes("紫洋蔥")) return "紫色/黑色";
