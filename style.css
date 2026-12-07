@@ -2826,6 +2826,13 @@ body.mobile-mode .food-guide-principles {
 
 /* 列印專屬樣式（當在手機或電腦觸發 window.print 時） */
 @media print {
+  html,
+  body {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
   body.printing-prescription > *:not(#modalPrescriptionReport) {
     display: none !important;
   }
@@ -2836,6 +2843,8 @@ body.mobile-mode .food-guide-principles {
     padding: 0 !important;
     width: 100% !important;
     height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
   }
   body.printing-prescription .prescription-modal-box {
     box-shadow: none !important;
@@ -2844,6 +2853,9 @@ body.mobile-mode .food-guide-principles {
     border-radius: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
   }
   body.printing-prescription .modal-header {
     display: none !important;
@@ -2851,7 +2863,21 @@ body.mobile-mode .food-guide-principles {
   body.printing-prescription #prescriptionReportModalBody {
     max-height: none !important;
     overflow: visible !important;
+    height: auto !important;
+    min-height: 0 !important;
     padding: 0 !important;
+  }
+  body.printing-prescription .prescription-sheet {
+    height: auto !important;
+    overflow: visible !important;
+  }
+  body.printing-prescription .prescription-sheet table {
+    break-inside: auto;
+  }
+  body.printing-prescription .prescription-sheet tr,
+  body.printing-prescription .prescription-sheet .advice-box {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
   @page {
     size: A4 portrait;
