@@ -2297,6 +2297,7 @@ function getSeasoningCategory(foodName) {
   const n = String(foodName || "").trim().toLowerCase();
   if (!n) return "";
   if (n.includes("洋蔥")) return "";
+  if (n.includes("麻油") || n.includes("芝麻油") || n.includes("香油")) return "油脂與堅果種子";
 
   if (
     n.includes("蔥") || n.includes("青蔥") || n.includes("蔥花") ||
@@ -2308,7 +2309,7 @@ function getSeasoningCategory(foodName) {
   if (
     n.includes("鹽") || n.includes("醬油") || n.includes("醬") ||
     n.includes("醋") || n.includes("胡椒") || n.includes("辣椒醬") ||
-    n.includes("香油") || n.includes("麻油") || n.includes("味精") ||
+    n.includes("味精") ||
     n.includes("米酒") || n.includes("蠔油") || n.includes("調味")
   ) {
     return "調味";
@@ -2617,6 +2618,7 @@ function detectFoodColor(foodName, category = "") {
   if (!name) return "";
 
   // 0. 特殊蔬菜專用
+  if (name.includes("鴻喜菇")) return "白色";
   if (name.includes("小白菜")) return "嫩綠色";
   if (name.includes("高麗菜") || name.includes("甘藍") || name.includes("包心菜")) return "粉綠/嫩綠";
   if (name.includes("紫洋蔥")) return "紫色/黑色";
