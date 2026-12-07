@@ -255,9 +255,18 @@ function saveNamedCaseForCurrentUser(caseName) {
   if (!user || !name) return { success: false, reason: "invalid" };
 
   try {
-    const cases = getSavedCasesForCurrentUser();
+    let cases = getSavedCasesForCurrentUser();
     if (cases.length >= MAX_SAVED_CASES) {
-      return { success: false, reason: "limit" };
+      // 儲存新個案時保留最新的資料，淘汰最後更新時間最早的個案。
+      cases = cases
+        .map((savedCase, index) => ({ savedCase, index }))
+        .sort((a, b) => {
+          const timeA = Date.parse(a.savedCase.updatedAt || "") || 0;
+          const timeB = Date.parse(b.savedCase.updatedAt || "") || 0;
+          return timeB - timeA || a.index - b.index;
+        })
+        .slice(0, MAX_SAVED_CASES - 1)
+        .map(item => item.savedCase);
     }
 
     const payload = collectCurrentUserData(user);
