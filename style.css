@@ -3259,6 +3259,37 @@ body.mobile-mode .subtotal-title {
   box-sizing: border-box !important;
 }
 
+/* One-meal mode needs a wider meal column so the selector stays inside its header cell. */
+.exchange-table.meal-count-one col.col-meal-ex {
+  min-width: 78px;
+  width: 78px;
+}
+
+.exchange-table.meal-count-one thead .col-meals .meal-header-inner {
+  flex-direction: column;
+  gap: 2px;
+}
+
+.exchange-table.meal-count-one .meal-header-title {
+  font-size: 11px;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.exchange-table.meal-count-one .meal-count-selector {
+  flex-direction: column;
+  gap: 1px !important;
+  font-size: 11px !important;
+  line-height: 1.1;
+}
+
+.exchange-table.meal-count-one .meal-count-select {
+  width: 48px;
+  min-width: 48px;
+  padding: 1px 2px !important;
+  font-size: 12px !important;
+}
+
 body.mobile-mode .meal-count-selector {
   font-size: 13px !important;
 }
