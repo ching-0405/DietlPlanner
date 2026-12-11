@@ -2334,7 +2334,7 @@ function getFixedIngredientOverride(foodName) {
   const name = String(foodName || "").trim().toLowerCase();
   if (!name) return {};
   if (name === "蛤蠣" || name === "文蛤" || name.includes("蛤蠣") || name.includes("文蛤")) {
-    return { category: "豆魚蛋肉類(低脂)", color: "" };
+    return { category: "豆魚蛋肉類(低脂)", color: "白色" };
   }
   if (name === "蝦仁" || name.includes("蝦仁")) {
     return { category: "豆魚蛋肉類(低脂)", color: "白色" };

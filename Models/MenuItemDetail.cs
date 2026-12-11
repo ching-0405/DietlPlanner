@@ -179,8 +179,8 @@ namespace NutritionPlannerApp.Models
 
             if (name.Contains("蛤蠣") || name.Contains("文蛤"))
             {
-                FoodColor = "";
-                ColorHex = "";
+                FoodColor = "白色";
+                ColorHex = "#94A3B8";
                 return;
             }
 
