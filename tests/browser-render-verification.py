@@ -1,7 +1,11 @@
 from playwright.sync_api import sync_playwright
+import os
 
 
-URL = "http://127.0.0.1:4173/index.html"
+URL = os.getenv(
+    "VERIFY_URL",
+    "http://127.0.0.1:4173/index.html",
+)
 
 
 def prepare_and_measure_colors(page):
