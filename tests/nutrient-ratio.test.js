@@ -49,8 +49,12 @@ assert.strictEqual(
 );
 
 const cssSource = fs.readFileSync(path.join(__dirname, "..", "style.css"), "utf8");
+const htmlSource = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 assert(cssSource.includes(".exchange-table .subtotal-row.percent-row"));
 assert(cssSource.includes("overflow-wrap: anywhere"));
 assert(cssSource.includes("overflow: hidden"));
+assert(htmlSource.includes('<td colspan="15" class="protein-per-kg-merged">'));
+assert(htmlSource.includes('class="protein-per-kg-value"'));
+assert(appSource.includes("proteinTitle.colSpan = 9 + activeMealKeys.length"));
 
 console.log("Nutrient ratio warning and overflow tests passed");
