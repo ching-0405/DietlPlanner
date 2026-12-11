@@ -2718,12 +2718,13 @@ function getDualFoodColorPalette(foodName) {
 function renderFoodColorTag(foodName, color) {
   const palette = getDualFoodColorPalette(foodName);
   if (palette) {
+    const formattedLabel = String(palette.label || "").replace(/\s*\/\s*/g, "<br>");
     return `<span class="dual-color-tag" title="AI 自動辨識：${palette.label}" aria-label="${palette.label}">
       <span class="dual-color-stack" aria-hidden="true">
         <span class="dual-color-block" style="background:${palette.colors[0]}"></span>
         <span class="dual-color-block" style="background:${palette.colors[1]}"></span>
       </span>
-      <span class="dual-color-label">${palette.label}</span>
+      <span class="dual-color-label">${formattedLabel}</span>
     </span>`;
   }
   if (!color) return `<span style="color: #94a3b8; font-size: 12px;">—</span>`;

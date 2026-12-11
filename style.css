@@ -2007,12 +2007,12 @@ body.mobile-mode .meal-guidance-table td:nth-child(n + 3) {
 }
 
 .dual-color-label {
-  max-width: 62px;
   font-size: 10px;
   font-weight: 700;
   color: #334155;
-  line-height: 1.05;
+  line-height: 1.15;
   text-align: center;
+  white-space: nowrap;
 }
 
 /* 彈窗 Modal */
