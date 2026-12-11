@@ -1329,7 +1329,10 @@
                                                         <DataTemplate>
                                                             <Border CornerRadius="12" Padding="14,4" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="8,0,0,0">
                                                                 <Border.Background>
-                                                                    <SolidColorBrush Color="{Binding ColorHex}"/>
+                                                                    <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                                                                        <GradientStop Offset="0" Color="{Binding DualColorHex1}"/>
+                                                                        <GradientStop Offset="1" Color="{Binding DualColorHex2}"/>
+                                                                    </LinearGradientBrush>
                                                                 </Border.Background>
                                                                 <TextBlock Text="{Binding FoodColor}" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center">
                                                                     <TextBlock.Style>
