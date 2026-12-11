@@ -3849,3 +3849,40 @@ body.mobile-mode .toolbar-controls .toolbar-action-buttons .btn {
     font-size: 10px;
   }
 }
+
+/* 三大營養素百分比與每公斤蛋白質數字對齊上方總克數 */
+.exchange-table tbody.subtotal-tbody .subtotal-row.percent-row td.val-green,
+.exchange-table tbody.subtotal-tbody .subtotal-row.percent-row td.val-orange,
+.exchange-table tbody.subtotal-tbody .subtotal-row.percent-row td.val-red,
+.exchange-table tbody.subtotal-tbody .subtotal-row.percent-row td.val-blue,
+.exchange-table tbody.subtotal-tbody .protein-per-kg-row #valProteinPerKg {
+  font-size: 15px !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+  text-overflow: clip;
+  box-sizing: border-box;
+}
+
+.exchange-table tbody.subtotal-tbody .protein-per-kg-row #valProteinPerKg {
+  min-width: 82px;
+  max-width: 100%;
+  padding: 8px 4px !important;
+  position: relative;
+  z-index: 2;
+}
+
+@media (max-width: 768px) {
+  .exchange-table tbody.subtotal-tbody .subtotal-row.percent-row td.val-green,
+  .exchange-table tbody.subtotal-tbody .subtotal-row.percent-row td.val-orange,
+  .exchange-table tbody.subtotal-tbody .subtotal-row.percent-row td.val-red,
+  .exchange-table tbody.subtotal-tbody .subtotal-row.percent-row td.val-blue,
+  .exchange-table tbody.subtotal-tbody .protein-per-kg-row #valProteinPerKg {
+    font-size: 12px !important;
+  }
+
+  .exchange-table tbody.subtotal-tbody .protein-per-kg-row #valProteinPerKg {
+    min-width: 58px;
+    padding: 4px 1px !important;
+  }
+}
