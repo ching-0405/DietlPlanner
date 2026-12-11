@@ -1037,7 +1037,10 @@ function updateMealCountUI() {
   const count = activeMealKeys.length;
   if (selector && Number(selector.value) !== count) selector.value = String(count);
   const mealHeader = document.querySelector("#exchangeTable .col-meals");
-  if (mealHeader) mealHeader.colSpan = count;
+  if (mealHeader) {
+    mealHeader.colSpan = count;
+    mealHeader.closest("table")?.classList.toggle("meal-count-one", count === 1);
+  }
   mealKeyOrder.forEach(key => {
     const visible = activeMealKeys.includes(key);
     document.querySelectorAll(`.meal-col.meal-${key}, .meal-summary-${key}`).forEach(el => {
