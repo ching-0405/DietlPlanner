@@ -967,6 +967,10 @@ function updateSubtotalColspans() {
   titles.forEach(td => {
     td.colSpan = isMobile ? 1 : 5;
   });
+  const proteinTitle = document.querySelector(".subtotal-tbody .protein-per-kg-merged");
+  if (proteinTitle) {
+    proteinTitle.colSpan = 9 + activeMealKeys.length;
+  }
 }
 
 function renderMobileMacroSpecsCard() {
