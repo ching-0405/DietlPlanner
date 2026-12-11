@@ -565,6 +565,7 @@
               <col class="col-total-macro">
               <col class="col-total-macro">
               <col class="col-total-kcal">
+              <col class="col-total-percent">
             </colgroup>
             <thead>
               <tr class="header-main">
@@ -590,6 +591,7 @@
                 <th rowspan="2" class="col-total-f">脂肪 (g)</th>
                 <th rowspan="2" class="col-total-c">醣類 (g)</th>
                 <th rowspan="2" class="col-total-kcal">總熱量 (kcal)</th>
+                <th rowspan="2" class="col-total-percent">三大營養素百分比</th>
               </tr>
               <tr class="header-sub">
                 <th class="col-macro-cell">蛋白質 (P)</th>
@@ -622,22 +624,26 @@
                 <td class="val-orange" id="sumFatGrams">43</td>
                 <td class="val-red" id="sumCarbGrams">187</td>
                 <td class="val-blue" id="sumTotalCalories">1425</td>
+                <td class="macro-percent-summary" aria-hidden="true"></td>
               </tr>
               <tr class="subtotal-row percent-row">
                 <td colspan="5" class="subtotal-title"><strong>三大營養素百分比</strong></td>
                 <td class="text-muted"></td>
                 <td id="mealSummaryPlaceholder" colspan="6" class="text-center font-sm text-muted"></td>
-                <td class="val-green" id="pctProtein">18.6 %</td>
-                <td class="val-orange" id="pctFat">27.7 %</td>
-                <td class="val-red" id="pctCarb">53.6 %</td>
-                <td class="val-blue" id="pctTotal">0 kcal</td>
+                <td colspan="4" class="text-muted"></td>
+                <td class="macro-percent-summary">
+                  <span class="val-green">蛋白質 <strong id="pctProtein">18.6 %</strong></span>
+                  <span class="val-orange">脂肪 <strong id="pctFat">27.7 %</strong></span>
+                  <span class="val-red">醣類 <strong id="pctCarb">53.6 %</strong></span>
+                </td>
               </tr>
               <tr class="subtotal-row protein-per-kg-row" style="background: #f0fdf4; border-top: 1px solid #bbf7d0;">
                 <td colspan="5" class="subtotal-title" style="color: #0f766e;"><strong>每公斤體重蛋白質</strong></td>
                 <td class="text-muted"></td>
                 <td id="mealSummaryPlaceholderProPerKg" colspan="6"></td>
                 <td class="val-green font-bold" id="valProteinPerKg" style="font-size: 14px; color: #047857; text-align: center;">0.0 g/kg</td>
-                <td colspan="3"></td>
+                <td colspan="4"></td>
+                <td></td>
               </tr>
             </tbody>
             </table>
