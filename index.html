@@ -1,10 +1,10 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>飲食營養菜單設計系統</title>
-  <link rel="stylesheet" href="style.css?v=20261126-1857">
+  <link rel="stylesheet" href="style.css?v=20261211-163500">
 </head>
 <body>
 
@@ -519,9 +519,14 @@
             <div style="font-size: 12px; color: #64748b;">依序引導開立【乳製品 ➔ 蔬菜 ➔ 水果 ➔ 豆魚蛋肉類、油脂類及堅果種子】，快速完成全日營養菜單！</div>
           </div>
         </div>
-        <button type="button" class="btn btn-teal btn-guided-start" id="btnStartGuidedWizard" onclick="startGuidedMenuWizard()" style="font-size: 15px; font-weight: 700; padding: 10px 22px; border-radius: 8px; box-shadow: 0 3px 8px rgba(13,148,136,0.3); display: flex; align-items: center; gap: 6px; cursor: pointer;">
-          ✨ 請引導我設計菜單
-        </button>
+        <div style="display: flex; flex-direction: column; align-items: stretch; gap: 6px;">
+          <button type="button" class="btn btn-teal btn-guided-start" id="btnStartGuidedWizard" onclick="startGuidedMenuWizard()" style="font-size: 15px; font-weight: 700; padding: 10px 22px; border-radius: 8px; box-shadow: 0 3px 8px rgba(13,148,136,0.3); display: flex; align-items: center; gap: 6px; cursor: pointer;">
+            ✨ 請引導我設計菜單
+          </button>
+          <button type="button" class="btn btn-danger" id="btnClearDesignPortions" onclick="clearAllDesignPortions()" style="justify-content: center; font-size: 13px;">
+            🧹 一鍵清除
+          </button>
+        </div>
       </div>
 
       <!-- 手機版專屬：每份三大營養素規格表 (依使用者需求放置於熱量計算下方) -->
@@ -545,7 +550,7 @@
             <table class="exchange-table" id="exchangeTable">
             <colgroup>
               <col class="col-category">
-              <col class="col-macro">
+              <col class="col-macro col-macro-p-col">
               <col class="col-macro">
               <col class="col-macro">
               <col class="col-macro">
@@ -556,7 +561,7 @@
               <col class="col-meal-ex">
               <col class="col-meal-ex">
               <col class="col-meal-ex">
-              <col class="col-total-macro">
+              <col class="col-total-macro col-total-p-col">
               <col class="col-total-macro">
               <col class="col-total-macro">
               <col class="col-total-kcal">
@@ -567,18 +572,19 @@
                 <th colspan="4" class="col-macros-spec">每份三大營養素 (g)</th>
                 <th rowspan="2" class="col-ex">設計份數</th>
                 <th colspan="6" class="col-meals">
-                  各餐次分配份數
-                  <label class="meal-count-selector">餐次：
-                    <select id="mealCountSelect" class="meal-count-select" aria-label="選擇餐次數量">
-                      <option value="1">1</option>
-                      <option value="2">2</option>
-                      <option value="3" selected>3</option>
-                      <option value="4">4</option>
-                      <option value="5">5</option>
-                      <option value="6">6</option>
-                    </select>
-                  </label>
-                  
+                  <div class="meal-header-inner">
+                    <span class="meal-header-title">各餐次分配份數</span>
+                    <label class="meal-count-selector">餐次：
+                      <select id="mealCountSelect" class="meal-count-select" aria-label="選擇餐次數量">
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3" selected>3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                      </select>
+                    </label>
+                  </div>
                 </th>
                 <th rowspan="2" class="col-total-p">蛋白質 (g)</th>
                 <th rowspan="2" class="col-total-f">脂肪 (g)</th>
@@ -618,20 +624,19 @@
                 <td class="val-blue" id="sumTotalCalories">1425</td>
               </tr>
               <tr class="subtotal-row percent-row">
-                <td colspan="5" class="subtotal-title"><strong>三大營養素百分比</strong></td>
-                <td class="text-muted"></td>
-                <td id="mealSummaryPlaceholder" colspan="6" class="text-center font-sm text-muted"></td>
-                <td class="val-green" id="pctProtein">18.6 %</td>
-                <td class="val-orange" id="pctFat">27.7 %</td>
-                <td class="val-red" id="pctCarb">53.6 %</td>
-                <td class="val-blue" id="pctTotal">0 kcal</td>
+                <td colspan="5" class="subtotal-title percent-title"><strong>三大營養素百分比</strong></td>
+                <td class="text-muted percent-ex-placeholder"></td>
+                <td id="mealSummaryPlaceholder" colspan="6" class="text-center percent-meals-placeholder"></td>
+                <td class="val-green percent-protein" id="pctProtein">18.6 %</td>
+                <td class="val-orange percent-fat" id="pctFat">27.7 %</td>
+                <td class="val-red percent-carb" id="pctCarb">53.6 %</td>
+                <td class="val-blue percent-total" id="pctTotal" title="依 蛋白質×4 + 脂肪×9 + 碳水化合物×4 計算">0 kcal</td>
               </tr>
               <tr class="subtotal-row protein-per-kg-row" style="background: #f0fdf4; border-top: 1px solid #bbf7d0;">
                 <td colspan="5" class="subtotal-title" style="color: #0f766e;"><strong>每公斤體重蛋白質</strong></td>
                 <td class="text-muted"></td>
                 <td id="mealSummaryPlaceholderProPerKg" colspan="6"></td>
-                <td class="val-green font-bold" id="valProteinPerKg" style="font-size: 14px; color: #047857; text-align: center;">0.0 g/kg</td>
-                <td colspan="3"></td>
+                <td colspan="4" class="val-green font-bold" id="valProteinPerKg" style="font-size: 14px; color: #047857; text-align: right; padding-right: 12px;">0.0 g/kg</td>
               </tr>
             </tbody>
             </table>
@@ -1373,10 +1378,10 @@
   <!-- 資料腳本 -->
   <script src="food_composition_2025.js?v=20261108-sticky-v3"></script>
   <script src="food_exchange_db.js?v=20261108-dris-v2"></script>
-  <script src="app_data.js?v=20261108-dris-v2"></script>
+  <script src="app_data.js?v=20261130-155856"></script>
   <script src="dris_data.js?v=20261108-sticky-v3"></script>
-  <script src="auth.js?v=20261128-auth-endpoint-v2"></script>
-  <script src="app.js?v=20261128-formula-summary-v2"></script>
+  <script src="auth.js?v=20261207-case-overwrite-v1"></script>
+  <script src="app.js?v=20261211-164130"></script>
 
   <!-- 設定菜單天數彈窗 (Modal) -->
   <div class="modal-overlay" id="modalDaySettings">

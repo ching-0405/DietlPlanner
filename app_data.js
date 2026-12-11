@@ -38,6 +38,7 @@ function getDefaultExchanges(isDiabeticLowProtein = false) {
   if (isDiabeticLowProtein) {
     list.push({ category: "米食類", icon: "🍚", unit: "份 (1/4碗飯)", p: 1.5, f: 0, c: 15, kcal: 70, ex: 3, b: 1, ms: 0, l: 1, as: 0, d: 1, ns: 0 });
     list.push({ category: "麵食類", icon: "🍜", unit: "份 (1/2碗麵)", p: 2.5, f: 0, c: 15, kcal: 70, ex: 3, b: 1, ms: 0, l: 1, as: 0, d: 1, ns: 0 });
+    list.push({ category: "低氮澱粉", icon: "🍠", unit: "份 (冬粉/粉圓/地瓜粉/澄粉)", p: 0, f: 0, c: 15, kcal: 60, ex: 0, b: 0, ms: 0, l: 0, as: 0, d: 0, ns: 0 });
   } else {
     list.push({ category: "穀物雜糧類", icon: "🍚", unit: "份 (1/4碗飯或半碗麵)", p: 2, f: 0, c: 15, kcal: 70, ex: 10, b: 3, ms: 0, l: 3.5, as: 0, d: 3.5, ns: 0 });
   }
