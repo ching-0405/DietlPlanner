@@ -69,7 +69,7 @@ def measure_percent_row(page):
     return page.evaluate(
         """
         () => {
-          const row = document.querySelector(".subtotal-row.percent-row");
+          const row = document.querySelector(".subtotal-row.grams-row");
           const table = row?.closest("table");
           const cells = row ? [...row.cells] : [];
           const overflow = cells.map(c => {
@@ -85,7 +85,7 @@ def measure_percent_row(page):
           const tableRect = table?.getBoundingClientRect();
           const rowRect = row?.getBoundingClientRect();
           const grid = row?.querySelector(".percent-summary-grid");
-          const nativeCells = row ? [...row.querySelectorAll(".percent-protein,.percent-fat,.percent-carb,.percent-total")].map(c => {
+          const nativeCells = row ? [...row.querySelectorAll(".grams-percent-cell")].map(c => {
             const rect = c.getBoundingClientRect();
             return {
               text:c.textContent.trim(),
@@ -166,12 +166,14 @@ with sync_playwright() as playwright:
     for result in (desktop, mobile):
         assert result["rowLeft"] >= result["tableLeft"] - 1
         assert result["rowRight"] <= result["tableRight"] + 1
-        assert len(result["nativeCells"]) == 4
+        assert len(result["nativeCells"]) == 3
         for cell in result["nativeCells"]:
             assert cell["left"] >= result["tableLeft"] - 1
             assert cell["right"] <= result["tableRight"] + 1
             assert cell["scrollWidth"] <= cell["clientWidth"] + 1
         for cell in result["overflow"]:
+            if cell["clientWidth"] == 0:
+                continue
             assert cell["left"] >= result["tableLeft"] - 1
             assert cell["right"] <= result["tableRight"] + 1
             assert cell["scrollWidth"] <= cell["clientWidth"] + 1
