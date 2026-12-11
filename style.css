@@ -3981,3 +3981,255 @@ body.mobile-mode .toolbar-controls .toolbar-action-buttons .btn {
   overflow: hidden !important;
   text-overflow: clip;
 }
+
+/* ==========================================
+   遊戲式聚光燈開菜單引導 (Spotlight Tutorial)
+   ========================================== */
+.guide-spotlight-root {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  pointer-events: none;
+}
+
+.guide-spotlight-root.active {
+  display: block;
+}
+
+.guide-mask-panel {
+  position: fixed;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(1.5px);
+  pointer-events: auto;
+  z-index: 9990;
+  transition: top 0.25s ease, left 0.25s ease, width 0.25s ease, height 0.25s ease;
+}
+
+.guide-spotlight-ring {
+  position: fixed;
+  z-index: 9992;
+  pointer-events: none;
+  border: 3px solid #fbbf24;
+  border-radius: 10px;
+  box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.35), 0 0 28px rgba(251, 191, 36, 0.75);
+  transition: top 0.25s ease, left 0.25s ease, width 0.25s ease, height 0.25s ease;
+  animation: guideRingPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes guideRingPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.35), 0 0 22px rgba(251, 191, 36, 0.65);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(251, 191, 36, 0.55), 0 0 36px rgba(251, 191, 36, 0.95);
+  }
+}
+
+#exchangeTableBody tr.guide-active-row td {
+  background-color: #fffbeb !important;
+  transition: background-color 0.25s ease;
+}
+
+#exchangeTableBody tr.guide-active-row .design-ex-input {
+  border-color: #f59e0b !important;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.3);
+}
+
+.guide-pointer-arrow {
+  position: fixed;
+  z-index: 9994;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  animation: guideArrowBounce 1s ease-in-out infinite;
+}
+
+.guide-pointer-badge {
+  background: linear-gradient(135deg, #f59e0b, #ea580c);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(234, 88, 12, 0.45);
+  border: 2px solid #fef3c7;
+}
+
+.guide-pointer-icon {
+  font-size: 22px;
+  line-height: 1;
+  color: #fbbf24;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+  margin-top: 2px;
+}
+
+@keyframes guideArrowBounce {
+  0%, 100% { transform: translate(-50%, 0); }
+  50% { transform: translate(-50%, -7px); }
+}
+
+.guide-coachmark-card {
+  position: fixed;
+  z-index: 9995;
+  pointer-events: auto;
+  background: linear-gradient(180deg, #fffdf7 0%, #ffffff 100%);
+  border: 2px solid #0d9488;
+  border-radius: 14px;
+  padding: 16px 18px;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.42), 0 0 0 4px rgba(13, 148, 136, 0.18);
+  transition: top 0.25s ease, left 0.25s ease;
+  box-sizing: border-box;
+}
+
+.guide-coachmark-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.guide-step-pill {
+  background: #0d9488;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.guide-step-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+}
+
+.guide-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: none;
+  padding: 0;
+  background: #cbd5e1;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.guide-dot.done {
+  background: #10b981;
+}
+
+.guide-dot.active {
+  width: 24px;
+  border-radius: 999px;
+  background: #f59e0b;
+}
+
+.guide-close-btn {
+  background: #f1f5f9;
+  border: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 14px;
+  color: #475569;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.guide-close-btn:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.guide-coachmark-title {
+  font-size: 17px;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 6px;
+}
+
+.guide-coachmark-desc {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #334155;
+  margin-bottom: 10px;
+}
+
+.guide-live-hint {
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12.5px;
+  color: #115e59;
+}
+
+.guide-live-hint strong {
+  color: #0f766e;
+  font-size: 13.5px;
+}
+
+.guide-coachmark-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.guide-footer-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.guide-btn {
+  border: none;
+  border-radius: 8px;
+  padding: 7px 14px;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.guide-btn-ghost {
+  background: #f1f5f9;
+  color: #334155;
+}
+
+.guide-btn-ghost:hover {
+  background: #e2e8f0;
+}
+
+.guide-btn-skip {
+  background: transparent;
+  color: #64748b;
+  padding: 7px 10px;
+}
+
+.guide-btn-skip:hover {
+  color: #0f172a;
+}
+
+.guide-btn-next {
+  background: linear-gradient(135deg, #0d9488, #0f766e);
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(13, 148, 136, 0.35);
+}
+
+.guide-btn-next:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}

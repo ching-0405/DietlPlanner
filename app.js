@@ -928,7 +928,7 @@ function renderExchangeTable() {
   const tbody = document.getElementById("exchangeTableBody");
   tbody.innerHTML = exchangesData.map((item, idx) => {
     return `
-      <tr>
+      <tr data-category="${item.category}" data-row-idx="${idx}">
         <td class="cat-cell">${item.icon} ${getFoodCategoryLabel(item.category)}</td>
         <td class="col-macro-cell">${item.p}</td>
         <td class="col-macro-cell">${item.f}</td>
@@ -1076,6 +1076,7 @@ function onMealExChanged(idx, mealKey, val) {
   validateMealAllocation(idx);
   calcExchangeTotals();
   updateMealChipsBar();
+  if (typeof updateSpotlightLiveHint === "function") updateSpotlightLiveHint();
 }
 
 function onDesignExChanged(idx, val) {
@@ -1207,6 +1208,7 @@ function calcExchangeTotals() {
   if (formulaEl) formulaEl.innerText = "";
 
   updateMealChipsBar();
+  if (typeof updateSpotlightLiveHint === "function") updateSpotlightLiveHint();
 }
 
 // ==========================================
@@ -1720,6 +1722,7 @@ function renderMenuRecipes() {
   // 同步加總食品營養成分資料庫中所有的營養素（依菜單開立的所有食材克數進行加總）
   updateAllCompositionNutrientSummary();
   updateMealChipsBar();
+  if (typeof updateSpotlightLiveHint === "function") updateSpotlightLiveHint();
 }
 
 /**
@@ -2197,6 +2200,7 @@ function updateMenuSummaryCards() {
   if (elWeight) elWeight.innerText = `${Math.round(totalWeight)} g`;
 
   updateMealChipsBar();
+  if (typeof updateSpotlightLiveHint === "function") updateSpotlightLiveHint();
 }
 
 function updateRecipeMeal(index, val) {
@@ -3996,10 +4000,7 @@ let currentGuidedStepIndex = 0;
 let wizardAddedItems = [];
 
 function startGuidedMenuWizard() {
-  currentGuidedStepIndex = 0;
-  wizardAddedItems = [];
-  openModal("modalGuidedMenuWizard");
-  renderGuidedStep();
+  startExchangeSpotlightGuide(0);
 }
 
 function renderGuidedStep() {
@@ -4248,4 +4249,392 @@ function addNewRecipeItem() {
   renderMenuRecipes();
   updateMealChipsBar();
   updateAllCompositionNutrientSummary();
+}
+
+// ==========================================
+// 遊戲式聚光燈開菜單引導 (Exchange Table Spotlight Guide)
+// ==========================================
+const EXCHANGE_SPOTLIGHT_STEPS = [
+  {
+    key: "dairy",
+    icon: "🥛",
+    title: "第 1 步：設定乳品類",
+    categories: ["全脂奶", "低脂奶", "脫脂奶"],
+    desc: "請先在亮起的「乳品類」選擇適合的種類（建議優先低脂或脫脂奶），填入每日「設計份數」與「各餐份數」。每日飲食指南建議每天 1 杯（240 毫升）。",
+    nutrientFocus: "dairy"
+  },
+  {
+    key: "vegetable",
+    icon: "🥦",
+    title: "第 2 步：設定蔬菜類",
+    categories: ["蔬菜類"],
+    desc: "接著在亮起的「蔬菜類」填入每日設計份數（建議每天 3 ～ 8 份），並分配到午、晚餐或其他餐次。每份蔬菜含 5g 醣類與 1g 蛋白質。",
+    nutrientFocus: "vegetable"
+  },
+  {
+    key: "fruit",
+    icon: "🍎",
+    title: "第 3 步：設定水果類",
+    categories: ["水果類"],
+    desc: "接著在亮起的「水果類」填入每日設計份數（建議每天 2 ～ 6 份，控糖個案通常設計 2 份），每份含 15g 醣類。",
+    nutrientFocus: "fruit"
+  },
+  {
+    key: "grain",
+    icon: "🍚",
+    title: "第 4 步：設定全穀雜糧類",
+    categories: ["穀物雜糧類", "米食類", "麵食類", "低氮澱粉"],
+    desc: "扣除前三步（乳品、蔬菜、水果）已提供的醣類後，將剩餘的目標醣類克數除以 15g，即可填入「全穀雜糧類」的設計份數並分配各餐！",
+    nutrientFocus: "carb"
+  },
+  {
+    key: "protein",
+    icon: "🍗",
+    title: "第 5 步：設定豆魚蛋肉類",
+    categories: ["豆魚蛋肉類(低脂)", "豆魚蛋肉類(中脂)", "豆魚蛋肉類(高脂)"],
+    desc: "扣除乳品、蔬菜與全穀雜糧已提供的蛋白質後，將剩餘的目標蛋白質克數除以 7g，優先分配至「低脂」與「中脂」豆魚蛋肉類！",
+    nutrientFocus: "protein"
+  },
+  {
+    key: "oil",
+    icon: "🫒",
+    title: "第 6 步：設定油脂與堅果種子類",
+    categories: ["油脂類", "堅果種子類"],
+    desc: "最後扣除乳品與豆魚蛋肉類已提供的脂肪後，將剩餘目標脂肪克數除以 5g，建議先配置堅果種子類 1 ～ 2 份，其餘分配至烹調油脂類！",
+    nutrientFocus: "fat"
+  }
+];
+
+let exchangeSpotlightActive = false;
+let exchangeSpotlightStepIdx = 0;
+let exchangeSpotlightRaf = null;
+
+function ensureExchangeSpotlightDom() {
+  if (document.getElementById("exchangeSpotlightRoot")) return;
+  const root = document.createElement("div");
+  root.id = "exchangeSpotlightRoot";
+  root.className = "guide-spotlight-root";
+  root.innerHTML = `
+    <div class="guide-mask-panel" id="guideMaskTop"></div>
+    <div class="guide-mask-panel" id="guideMaskBottom"></div>
+    <div class="guide-mask-panel" id="guideMaskLeft"></div>
+    <div class="guide-mask-panel" id="guideMaskRight"></div>
+    <div class="guide-spotlight-ring" id="guideSpotlightRing"></div>
+    <div class="guide-pointer-arrow" id="guidePointerArrow">
+      <div class="guide-pointer-badge">👆 請在此填入份數</div>
+      <div class="guide-pointer-icon">⬇</div>
+    </div>
+    <div class="guide-coachmark-card" id="guideCoachmarkCard" role="dialog" aria-live="polite">
+      <div class="guide-coachmark-header">
+        <div class="guide-step-pill" id="guideStepPill">步驟 1 / 6</div>
+        <div class="guide-step-dots" id="guideStepDots"></div>
+        <button type="button" class="guide-close-btn" onclick="closeExchangeSpotlight()" title="結束引導 (Esc)">✕</button>
+      </div>
+      <div class="guide-coachmark-title" id="guideCoachmarkTitle"></div>
+      <div class="guide-coachmark-desc" id="guideCoachmarkDesc"></div>
+      <div class="guide-live-hint" id="guideLiveHint"></div>
+      <div class="guide-coachmark-footer">
+        <button type="button" class="guide-btn guide-btn-ghost" id="guideBtnPrev" onclick="prevExchangeSpotlightStep()">← 上一步</button>
+        <div class="guide-footer-right">
+          <button type="button" class="guide-btn guide-btn-skip" onclick="closeExchangeSpotlight()">結束引導</button>
+          <button type="button" class="guide-btn guide-btn-next" id="guideBtnNext" onclick="nextExchangeSpotlightStep()">下一步 →</button>
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(root);
+
+  // 點擊暗處遮罩不關閉（避免誤觸），但支援 Esc 關閉
+  window.addEventListener("keydown", (e) => {
+    if (exchangeSpotlightActive && e.key === "Escape") {
+      closeExchangeSpotlight();
+    }
+  });
+  window.addEventListener("scroll", scheduleExchangeSpotlightReposition, true);
+  window.addEventListener("resize", scheduleExchangeSpotlightReposition);
+}
+
+function scheduleExchangeSpotlightReposition() {
+  if (!exchangeSpotlightActive) return;
+  if (exchangeSpotlightRaf) cancelAnimationFrame(exchangeSpotlightRaf);
+  exchangeSpotlightRaf = requestAnimationFrame(() => {
+    positionExchangeSpotlight();
+  });
+}
+
+function getSpotlightTargetRows(step) {
+  if (!step) return [];
+  const allRows = Array.from(document.querySelectorAll("#exchangeTableBody tr"));
+  return allRows.filter(tr => {
+    const cat = tr.getAttribute("data-category") || "";
+    return step.categories.includes(cat);
+  });
+}
+
+function startExchangeSpotlightGuide(startIdx = 0) {
+  // 確保切換到第 2 頁「食物代換表」
+  if (typeof switchTab === "function") {
+    switchTab("tab-exchange");
+  }
+  ensureExchangeSpotlightDom();
+  exchangeSpotlightActive = true;
+  exchangeSpotlightStepIdx = Math.max(0, Math.min(startIdx, EXCHANGE_SPOTLIGHT_STEPS.length - 1));
+
+  const root = document.getElementById("exchangeSpotlightRoot");
+  if (root) root.classList.add("active");
+
+  renderExchangeSpotlightStep(true);
+}
+
+function closeExchangeSpotlight(goToMenuTab = false) {
+  exchangeSpotlightActive = false;
+  const root = document.getElementById("exchangeSpotlightRoot");
+  if (root) root.classList.remove("active");
+  document.querySelectorAll("#exchangeTableBody tr.guide-active-row").forEach(tr => {
+    tr.classList.remove("guide-active-row");
+  });
+  if (goToMenuTab && typeof switchTab === "function") {
+    switchTab("tab-menu");
+  }
+}
+
+function prevExchangeSpotlightStep() {
+  if (exchangeSpotlightStepIdx > 0) {
+    exchangeSpotlightStepIdx--;
+    renderExchangeSpotlightStep(true);
+  }
+}
+
+function nextExchangeSpotlightStep() {
+  if (exchangeSpotlightStepIdx < EXCHANGE_SPOTLIGHT_STEPS.length - 1) {
+    exchangeSpotlightStepIdx++;
+    renderExchangeSpotlightStep(true);
+  } else {
+    closeExchangeSpotlight(false);
+  }
+}
+
+function jumpExchangeSpotlightStep(idx) {
+  if (idx >= 0 && idx < EXCHANGE_SPOTLIGHT_STEPS.length) {
+    exchangeSpotlightStepIdx = idx;
+    renderExchangeSpotlightStep(true);
+  }
+}
+
+function renderExchangeSpotlightStep(shouldScroll = false) {
+  if (!exchangeSpotlightActive) return;
+  const step = EXCHANGE_SPOTLIGHT_STEPS[exchangeSpotlightStepIdx];
+  if (!step) return;
+
+  // 高亮目前步驟的表格列
+  document.querySelectorAll("#exchangeTableBody tr.guide-active-row").forEach(tr => {
+    tr.classList.remove("guide-active-row");
+  });
+  const targetRows = getSpotlightTargetRows(step);
+  targetRows.forEach(tr => tr.classList.add("guide-active-row"));
+
+  // 更新卡片文字與進度點點
+  const pill = document.getElementById("guideStepPill");
+  const title = document.getElementById("guideCoachmarkTitle");
+  const desc = document.getElementById("guideCoachmarkDesc");
+  const dots = document.getElementById("guideStepDots");
+  const btnPrev = document.getElementById("guideBtnPrev");
+  const btnNext = document.getElementById("guideBtnNext");
+
+  if (pill) pill.innerText = `步驟 ${exchangeSpotlightStepIdx + 1} / ${EXCHANGE_SPOTLIGHT_STEPS.length}`;
+  if (title) title.innerText = `${step.icon} ${step.title}`;
+  if (desc) desc.innerText = step.desc;
+  if (dots) {
+    dots.innerHTML = EXCHANGE_SPOTLIGHT_STEPS.map((s, idx) => {
+      const cls = idx === exchangeSpotlightStepIdx ? "active" : (idx < exchangeSpotlightStepIdx ? "done" : "");
+      return `<button type="button" class="guide-dot ${cls}" title="${s.title}" onclick="jumpExchangeSpotlightStep(${idx})"></button>`;
+    }).join("");
+  }
+  if (btnPrev) btnPrev.style.visibility = exchangeSpotlightStepIdx === 0 ? "hidden" : "visible";
+  if (btnNext) {
+    btnNext.innerText = exchangeSpotlightStepIdx === EXCHANGE_SPOTLIGHT_STEPS.length - 1
+      ? "🎉 完成菜單設計"
+      : "下一步 →";
+  }
+
+  updateSpotlightLiveHint();
+
+  if (shouldScroll && targetRows.length > 0) {
+    targetRows[0].scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(() => {
+      positionExchangeSpotlight();
+      // 自動聚焦到第一個輸入框，方便直接鍵盤輸入
+      const preferredRow = targetRows.find(tr => {
+        const inp = tr.querySelector(".design-ex-input");
+        return inp && parseFloat(inp.value) > 0;
+      }) || targetRows[0];
+      const input = preferredRow?.querySelector(".design-ex-input");
+      if (input) {
+        input.focus({ preventScroll: true });
+        input.select?.();
+      }
+    }, 320);
+  }
+  positionExchangeSpotlight();
+}
+
+function updateSpotlightLiveHint() {
+  if (!exchangeSpotlightActive) return;
+  const hintEl = document.getElementById("guideLiveHint");
+  const step = EXCHANGE_SPOTLIGHT_STEPS[exchangeSpotlightStepIdx];
+  if (!hintEl || !step) return;
+
+  const targetKcal = parseFloat(document.getElementById("inTargetKcal")?.value) || 2000;
+  const ratioC = parseFloat(document.getElementById("inRatioC")?.value) || 55;
+  const ratioP = parseFloat(document.getElementById("inRatioP")?.value) || 15;
+  const ratioF = parseFloat(document.getElementById("inRatioF")?.value) || 30;
+
+  const targetC = (targetKcal * ratioC / 100) / 4;
+  const targetP = (targetKcal * ratioP / 100) / 4;
+  const targetF = (targetKcal * ratioF / 100) / 9;
+
+  // 計算目前全表與「非本步驟」已用克數
+  let stepEx = 0;
+  let otherC = 0, otherP = 0, otherF = 0;
+  let totalC = 0, totalP = 0, totalF = 0, totalKcal = 0;
+
+  exchangesData.forEach(item => {
+    const ex = Number(item.ex) || 0;
+    const c = ex * item.c;
+    const p = ex * item.p;
+    const f = ex * item.f;
+    totalC += c;
+    totalP += p;
+    totalF += f;
+    totalKcal += ex * item.kcal;
+
+    if (step.categories.includes(item.category)) {
+      stepEx += ex;
+    } else {
+      otherC += c;
+      otherP += p;
+      otherF += f;
+    }
+  });
+
+  const fmt = (v) => Number.isInteger(v) ? String(v) : v.toFixed(1).replace(/\.0$/, "");
+  let html = "";
+
+  if (step.nutrientFocus === "dairy") {
+    html = `<span>📊 目前已設定乳品類：<strong>${fmt(stepEx)} 份</strong></span><span>🎯 建議：1 ～ 2 份（目標熱量 ${Math.round(targetKcal)} kcal）</span>`;
+  } else if (step.nutrientFocus === "vegetable") {
+    html = `<span>📊 目前已設定蔬菜類：<strong>${fmt(stepEx)} 份</strong></span><span>🎯 建議：3 ～ 8 份（已累計熱量 ${Math.round(totalKcal)} kcal）</span>`;
+  } else if (step.nutrientFocus === "fruit") {
+    html = `<span>📊 目前已設定水果類：<strong>${fmt(stepEx)} 份</strong></span><span>🎯 建議：2 ～ 6 份（目前已設計醣類 ${totalC.toFixed(0)} / ${targetC.toFixed(0)} g）</span>`;
+  } else if (step.nutrientFocus === "carb") {
+    const remC = Math.max(0, targetC - otherC);
+    const sugEx = Math.round((remC / 15) * 2) / 2;
+    const diffC = targetC - totalC;
+    html = `<span>🧮 剩餘可分配醣類：<strong>${remC.toFixed(1)} g</strong>（建議約 <strong>${fmt(sugEx)} 份</strong>全穀雜糧）</span><span>📊 目前本類已填 ${fmt(stepEx)} 份（醣類差額 ${diffC >= 0 ? "+" : ""}${diffC.toFixed(1)} g）</span>`;
+  } else if (step.nutrientFocus === "protein") {
+    const remP = Math.max(0, targetP - otherP);
+    const sugEx = Math.round((remP / 7) * 2) / 2;
+    const diffP = targetP - totalP;
+    html = `<span>🧮 剩餘可分配蛋白質：<strong>${remP.toFixed(1)} g</strong>（建議約 <strong>${fmt(sugEx)} 份</strong>豆魚蛋肉）</span><span>📊 目前本類已填 ${fmt(stepEx)} 份（蛋白質差額 ${diffP >= 0 ? "+" : ""}${diffP.toFixed(1)} g）</span>`;
+  } else if (step.nutrientFocus === "fat") {
+    const remF = Math.max(0, targetF - otherF);
+    const sugEx = Math.round((remF / 5) * 2) / 2;
+    const diffF = targetF - totalF;
+    html = `<span>🧮 剩餘可分配脂肪：<strong>${remF.toFixed(1)} g</strong>（建議約 <strong>${fmt(sugEx)} 份</strong>油脂與堅果）</span><span>📊 目前總熱量：<strong>${Math.round(totalKcal)} / ${Math.round(targetKcal)} kcal</strong>（脂肪差額 ${diffF >= 0 ? "+" : ""}${diffF.toFixed(1)} g）</span>`;
+  }
+
+  hintEl.innerHTML = html;
+}
+
+function positionExchangeSpotlight() {
+  if (!exchangeSpotlightActive) return;
+  const step = EXCHANGE_SPOTLIGHT_STEPS[exchangeSpotlightStepIdx];
+  const rows = getSpotlightTargetRows(step);
+  if (rows.length === 0) return;
+
+  const firstRect = rows[0].getBoundingClientRect();
+  const lastRect = rows[rows.length - 1].getBoundingClientRect();
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const pad = 4;
+
+  const top = Math.max(0, firstRect.top - pad);
+  const left = Math.max(0, firstRect.left - pad);
+  const right = Math.min(vw, firstRect.right + pad);
+  const bottom = Math.min(vh, lastRect.bottom + pad);
+  const width = Math.max(0, right - left);
+  const height = Math.max(0, bottom - top);
+
+  const maskTop = document.getElementById("guideMaskTop");
+  const maskBottom = document.getElementById("guideMaskBottom");
+  const maskLeft = document.getElementById("guideMaskLeft");
+  const maskRight = document.getElementById("guideMaskRight");
+  const ring = document.getElementById("guideSpotlightRing");
+  const arrow = document.getElementById("guidePointerArrow");
+  const card = document.getElementById("guideCoachmarkCard");
+
+  if (maskTop) {
+    maskTop.style.top = "0px";
+    maskTop.style.left = "0px";
+    maskTop.style.width = `${vw}px`;
+    maskTop.style.height = `${top}px`;
+  }
+  if (maskBottom) {
+    maskBottom.style.top = `${bottom}px`;
+    maskBottom.style.left = "0px";
+    maskBottom.style.width = `${vw}px`;
+    maskBottom.style.height = `${Math.max(0, vh - bottom)}px`;
+  }
+  if (maskLeft) {
+    maskLeft.style.top = `${top}px`;
+    maskLeft.style.left = "0px";
+    maskLeft.style.width = `${left}px`;
+    maskLeft.style.height = `${height}px`;
+  }
+  if (maskRight) {
+    maskRight.style.top = `${top}px`;
+    maskRight.style.left = `${right}px`;
+    maskRight.style.width = `${Math.max(0, vw - right)}px`;
+    maskRight.style.height = `${height}px`;
+  }
+  if (ring) {
+    ring.style.top = `${top}px`;
+    ring.style.left = `${left}px`;
+    ring.style.width = `${width}px`;
+    ring.style.height = `${height}px`;
+  }
+
+  // 指示箭頭指向亮起區域的設計份數輸入框上方
+  const designInput = rows[0].querySelector(".design-ex-input");
+  if (arrow && designInput) {
+    const inpRect = designInput.getBoundingClientRect();
+    const arrowLeft = inpRect.left + inpRect.width / 2;
+    const arrowTop = Math.max(12, top - 54);
+    arrow.style.left = `${arrowLeft}px`;
+    arrow.style.top = `${arrowTop}px`;
+    arrow.style.display = "flex";
+  }
+
+  // 遊戲提示卡自動選擇放在亮起區下方或上方
+  if (card) {
+    const cardWidth = Math.min(540, vw - 24);
+    card.style.width = `${cardWidth}px`;
+    const cardHeight = card.offsetHeight || 200;
+    const spaceBelow = vh - bottom;
+    const spaceAbove = top;
+
+    let cardTop;
+    if (spaceBelow >= cardHeight + 18) {
+      cardTop = bottom + 14;
+    } else if (spaceAbove >= cardHeight + 68) {
+      cardTop = top - cardHeight - 62;
+    } else {
+      cardTop = Math.max(12, Math.min(vh - cardHeight - 12, bottom + 12));
+    }
+
+    const centerLeft = left + (width - cardWidth) / 2;
+    const cardLeft = Math.max(12, Math.min(vw - cardWidth - 12, centerLeft));
+    card.style.top = `${cardTop}px`;
+    card.style.left = `${cardLeft}px`;
+  }
 }
