@@ -65,7 +65,11 @@ namespace NutritionPlannerApp.Models
         public string Category
         {
             get => _category;
-            set { _category = value; OnPropertyChanged(); }
+            set
+            {
+                _category = GetFixedCategory(_ingredientName) ?? value;
+                OnPropertyChanged();
+            }
         }
 
         public double ExchangePortion
@@ -146,6 +150,18 @@ namespace NutritionPlannerApp.Models
             set { _dishGroupSpan = value; OnPropertyChanged(); }
         }
 
+        private static string? GetFixedCategory(string? ingredientName)
+        {
+            if (string.IsNullOrWhiteSpace(ingredientName)) return null;
+            var name = ingredientName.Trim().ToLower();
+            if (name.Contains("蛤蠣") || name.Contains("文蛤") ||
+                name.Contains("蝦仁") || name.Contains("豬肝"))
+            {
+                return "豆魚蛋肉類(低脂)";
+            }
+            return null;
+        }
+
         /// <summary>
         /// 智慧AI食材顏色與色碼自動辨識引擎
         /// </summary>
@@ -154,6 +170,33 @@ namespace NutritionPlannerApp.Models
             if (string.IsNullOrWhiteSpace(_ingredientName)) return;
 
             string name = _ingredientName.Trim().ToLower();
+            var fixedCategory = GetFixedCategory(name);
+            if (fixedCategory != null)
+            {
+                _category = fixedCategory;
+                OnPropertyChanged(nameof(Category));
+            }
+
+            if (name.Contains("蛤蠣") || name.Contains("文蛤"))
+            {
+                FoodColor = "";
+                ColorHex = "";
+                return;
+            }
+
+            if (name.Contains("蝦仁"))
+            {
+                FoodColor = "白色";
+                ColorHex = "#94A3B8";
+                return;
+            }
+
+            if (name.Contains("豬肝"))
+            {
+                FoodColor = "棕褐色";
+                ColorHex = "#A16207";
+                return;
+            }
 
             // 0. 特殊蔬菜專用指定色
             if (name.Contains("小白菜"))
