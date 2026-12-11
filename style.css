@@ -3616,10 +3616,11 @@ body.mobile-mode .toolbar-controls .toolbar-action-buttons .btn {
 .exchange-table tbody.subtotal-tbody .subtotal-row.percent-row td.val-orange,
 .exchange-table tbody.subtotal-tbody .subtotal-row.percent-row td.val-red,
 .exchange-table tbody.subtotal-tbody .subtotal-row.percent-row td.val-blue {
-  width: 82px !important;
-  max-width: 82px !important;
-  min-width: 82px !important;
-  padding: 8px 3px !important;
+  width: auto !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  padding: 6px 2px !important;
+  font-size: 13px !important;
   white-space: nowrap !important;
   text-align: center !important;
 }
@@ -3735,13 +3736,25 @@ body.mobile-mode .toolbar-controls .toolbar-action-buttons .btn {
 .exchange-table tbody.subtotal-tbody .subtotal-row.percent-row .percent-fat,
 .exchange-table tbody.subtotal-tbody .subtotal-row.percent-row .percent-carb,
 .exchange-table tbody.subtotal-tbody .subtotal-row.percent-row .percent-total {
-  width: 82px;
-  max-width: 82px;
-  min-width: 82px;
-  padding: 6px 3px;
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+  padding: 6px 2px;
+  font-size: 13px;
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
+}
+
+.exchange-table tbody.subtotal-tbody .subtotal-row.protein-per-kg-row td {
+  box-sizing: border-box;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+#valProteinPerKg {
+  font-size: 13px !important;
+  padding: 6px 2px !important;
 }
 
 @media (max-width: 768px) {

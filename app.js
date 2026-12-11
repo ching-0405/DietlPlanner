@@ -1037,8 +1037,10 @@ function updateMealCountUI() {
       el.hidden = !visible;
     });
   });
-  const placeholder = document.getElementById("mealSummaryPlaceholder");
+  const placeholder = document.getElementById("mealSummaryPlaceholder") || document.querySelector(".percent-meals-placeholder");
   if (placeholder) placeholder.colSpan = count;
+  const placeholderProPerKg = document.getElementById("mealSummaryPlaceholderProPerKg");
+  if (placeholderProPerKg) placeholderProPerKg.colSpan = count;
 }
 
 function onMealExChanged(idx, mealKey, val) {
