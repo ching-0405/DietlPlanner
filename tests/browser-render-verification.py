@@ -17,7 +17,8 @@ def prepare_and_measure_colors(page):
               {day:1,meal:"午餐",dish:"",food:"蛤蠣",category:"蔬菜類",ex:1,rawWeight:160,color:""},
               {day:1,meal:"午餐",dish:"",food:"文蛤",category:"蔬菜類",ex:1,rawWeight:160,color:""},
               {day:1,meal:"午餐",dish:"",food:"蝦仁",category:"蔬菜類",ex:1,rawWeight:50,color:""},
-              {day:1,meal:"午餐",dish:"",food:"豬肝",category:"蔬菜類",ex:1,rawWeight:30,color:""}
+              {day:1,meal:"午餐",dish:"",food:"豬肝",category:"蔬菜類",ex:1,rawWeight:30,color:""},
+              {day:1,meal:"午餐",dish:"",food:"小白菜",category:"蔬菜類",ex:1,rawWeight:100,color:""}
             ]) {
               if (!menuRecipes.some(r => r.food === item.food)) menuRecipes.push(item);
             }
@@ -25,8 +26,8 @@ def prepare_and_measure_colors(page):
             if (mealFilter) mealFilter.value = "全部";
             if (typeof renderMenuRecipes === "function") renderMenuRecipes();
           }
-          const targetNames = ["蛤蠣","文蛤","蝦仁","豬肝"];
-          const targetRows = [...document.querySelectorAll("#menuRecipeTableBody tr")].slice(-4);
+          const targetNames = ["蛤蠣","文蛤","蝦仁","豬肝","小白菜"];
+          const targetRows = [...document.querySelectorAll("#menuRecipeTableBody tr")].slice(-5);
           targetRows.forEach((row, i) => {
               const input = row.querySelector(".col-food-cell input");
               if (input) {
@@ -37,18 +38,25 @@ def prepare_and_measure_colors(page):
           });
           if (typeof renderMenuRecipes === "function") renderMenuRecipes();
           const rows = [...document.querySelectorAll("#menuRecipeTableBody tr")].filter(r =>
-            ["蛤蠣","文蛤","蝦仁","豬肝"].some(n => r.textContent.includes(n))
+            ["蛤蠣","文蛤","蝦仁","豬肝","小白菜"].some(n => r.textContent.includes(n))
           );
           const colors = rows.map(r => {
             const text = r.textContent;
-            const food = ["蛤蠣","文蛤","蝦仁","豬肝"].find(n => text.includes(n)) || "";
-            return {food, text:r.querySelector(".color-tag")?.textContent.trim() || ""};
+            const food = ["蛤蠣","文蛤","蝦仁","豬肝","小白菜"].find(n => text.includes(n)) || "";
+            const label = r.querySelector(".dual-color-label")?.textContent.trim()
+              || r.querySelector(".color-tag")?.textContent.trim()
+              || "";
+            const blocks = r.querySelectorAll(".dual-color-block").length;
+            return {food, text:label, blocks};
           });
           const rendered = [...document.querySelectorAll("#menuRecipeTableBody tr")].map(r => ({
             food:r.querySelector(".col-food-cell input")?.value || "",
-            text:r.querySelector(".col-color-cell .color-tag")?.textContent.trim() || ""
-          })).filter(item => ["蛤蠣","文蛤","蝦仁","豬肝"].includes(item.food));
-          const direct = ["蛤蠣","文蛤","蝦仁","豬肝"].map(food => ({
+            text:(r.querySelector(".dual-color-label")?.textContent.trim()
+              || r.querySelector(".col-color-cell .color-tag")?.textContent.trim()
+              || ""),
+            blocks:r.querySelectorAll(".dual-color-block").length
+          })).filter(item => ["蛤蠣","文蛤","蝦仁","豬肝","小白菜"].includes(item.food));
+          const direct = ["蛤蠣","文蛤","蝦仁","豬肝","小白菜"].map(food => ({
             food,
             text:typeof detectFoodColor === "function" ? detectFoodColor(food, "蔬菜類") : ""
           }));
@@ -146,21 +154,24 @@ with sync_playwright() as playwright:
     assert desktop["direct"] == [
         {"food": "蛤蠣", "text": "白色"},
         {"food": "文蛤", "text": "白色"},
-        {"food": "蝦仁", "text": "白色"},
+        {"food": "蝦仁", "text": "橙色/紅色"},
         {"food": "豬肝", "text": "棕褐色"},
+        {"food": "小白菜", "text": "嫩綠色/深綠色"},
     ]
     if desktop["rendered"]:
         assert desktop["rendered"] == [
-            {"food": "蛤蠣", "text": "白色"},
-            {"food": "文蛤", "text": "白色"},
-            {"food": "蝦仁", "text": "白色"},
-            {"food": "豬肝", "text": "棕褐色"},
+            {"food": "蛤蠣", "text": "白色", "blocks": 0},
+            {"food": "文蛤", "text": "白色", "blocks": 0},
+            {"food": "蝦仁", "text": "橙色/紅色", "blocks": 2},
+            {"food": "豬肝", "text": "棕褐色", "blocks": 0},
+            {"food": "小白菜", "text": "嫩綠色/深綠色", "blocks": 2},
         ]
     assert mobile["direct"] == [
         {"food": "蛤蠣", "text": "白色"},
         {"food": "文蛤", "text": "白色"},
-        {"food": "蝦仁", "text": "白色"},
+        {"food": "蝦仁", "text": "橙色/紅色"},
         {"food": "豬肝", "text": "棕褐色"},
+        {"food": "小白菜", "text": "嫩綠色/深綠色"},
     ]
 
     for result in (desktop, mobile):

@@ -1572,9 +1572,7 @@ function renderMenuRecipes() {
     `;
 
     // 食材顏色：先辨識食材名稱，若無法辨識則空白
-    const colorTagHtml = r.color ? `
-      <span class="color-tag ${colorClass}" title="AI 自動辨識：${r.color}">${r.color}</span>
-    ` : `<span style="color: #94a3b8; font-size: 12px;">—</span>`;
+    const colorTagHtml = renderFoodColorTag(r.food, r.color);
 
     return `
       <tr id="recipeRow_${realIndex}" data-index="${realIndex}" class="${[
@@ -2250,9 +2248,7 @@ function updateFoodName(index, val) {
       }
       const colorCell = row.querySelector(".col-color-cell");
       if (colorCell) {
-        colorCell.innerHTML = menuRecipes[index].color 
-          ? `<span class="color-tag ${menuRecipes[index].color.replace("/", "\/")}" title="AI 自動辨識：${menuRecipes[index].color}">${menuRecipes[index].color}</span>`
-          : `<span style="color: #94a3b8; font-size: 12px;">—</span>`;
+        colorCell.innerHTML = renderFoodColorTag(menuRecipes[index].food, menuRecipes[index].color);
       }
     }
 
@@ -2336,7 +2332,10 @@ function getFixedIngredientOverride(foodName) {
     return { category: "豆魚蛋肉類(低脂)", color: "白色" };
   }
   if (name === "蝦仁" || name.includes("蝦仁")) {
-    return { category: "豆魚蛋肉類(低脂)", color: "白色" };
+    return { category: "豆魚蛋肉類(低脂)", color: "橙色/紅色" };
+  }
+  if (name === "小白菜" || name.includes("小白菜")) {
+    return { category: "蔬菜類", color: "嫩綠色/深綠色" };
   }
   if (name === "豬肝" || name.includes("豬肝")) {
     return { category: "豆魚蛋肉類(低脂)", color: "棕褐色" };
@@ -2647,6 +2646,31 @@ function updateRecipeCategory(index, newCategory) {
   }
 }
 
+
+function getDualFoodColorPalette(foodName) {
+  const name = String(foodName || "").trim().toLowerCase();
+  if (name.includes("蝦仁")) {
+    return { label: "橙色/紅色", colors: ["#F26430", "#D94A2B"] };
+  }
+  if (name.includes("小白菜")) {
+    return { label: "嫩綠色/深綠色", colors: ["#C8DEC0", "#2E7D32"] };
+  }
+  return null;
+}
+
+function renderFoodColorTag(foodName, color) {
+  const palette = getDualFoodColorPalette(foodName);
+  if (palette) {
+    return `<span class="dual-color-tag" title="AI 自動辨識：${palette.label}" aria-label="${palette.label}">
+      <span class="dual-color-block" style="background:${palette.colors[0]}"></span>
+      <span class="dual-color-block" style="background:${palette.colors[1]}"></span>
+      <span class="dual-color-label">${palette.label}</span>
+    </span>`;
+  }
+  if (!color) return `<span style="color: #94a3b8; font-size: 12px;">—</span>`;
+  const colorClass = color.replace("/", "\\/");
+  return `<span class="color-tag ${colorClass}" title="AI 自動辨識：${color}">${color}</span>`;
+}
 
 function detectFoodColor(foodName, category = "") {
   if (!foodName) return "";

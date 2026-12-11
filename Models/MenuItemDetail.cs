@@ -15,6 +15,8 @@ namespace NutritionPlannerApp.Models
         private double _rawWeightGrams = 50.0;
         private string _foodColor = "白色";
         private string _colorHex = "#F8F9FA";
+        private string _dualColorHex1 = "";
+        private string _dualColorHex2 = "";
         private string _notes = "";
         private double _calories = 0.0;
         private double _protein = 0.0;
@@ -93,7 +95,28 @@ namespace NutritionPlannerApp.Models
         public string ColorHex
         {
             get => _colorHex;
-            set { _colorHex = value; OnPropertyChanged(); }
+            set
+            {
+                _colorHex = value;
+                if (string.IsNullOrEmpty(DualColorHex1) || string.IsNullOrEmpty(DualColorHex2))
+                {
+                    DualColorHex1 = value;
+                    DualColorHex2 = value;
+                }
+                OnPropertyChanged();
+            }
+        }
+
+        public string DualColorHex1
+        {
+            get => _dualColorHex1;
+            set { _dualColorHex1 = value; OnPropertyChanged(); }
+        }
+
+        public string DualColorHex2
+        {
+            get => _dualColorHex2;
+            set { _dualColorHex2 = value; OnPropertyChanged(); }
         }
 
         public string Notes
@@ -170,6 +193,8 @@ namespace NutritionPlannerApp.Models
             if (string.IsNullOrWhiteSpace(_ingredientName)) return;
 
             string name = _ingredientName.Trim().ToLower();
+            DualColorHex1 = "";
+            DualColorHex2 = "";
             var fixedCategory = GetFixedCategory(name);
             if (fixedCategory != null)
             {
@@ -186,8 +211,10 @@ namespace NutritionPlannerApp.Models
 
             if (name.Contains("蝦仁"))
             {
-                FoodColor = "白色";
-                ColorHex = "#94A3B8";
+                FoodColor = "橙色/紅色";
+                ColorHex = "#F26430";
+                DualColorHex1 = "#F26430";
+                DualColorHex2 = "#D94A2B";
                 return;
             }
 
@@ -201,8 +228,10 @@ namespace NutritionPlannerApp.Models
             // 0. 特殊蔬菜專用指定色
             if (name.Contains("小白菜"))
             {
-                FoodColor = "嫩綠色";
-                ColorHex = "#A8D878";
+                FoodColor = "嫩綠色/深綠色";
+                ColorHex = "#C8DEC0";
+                DualColorHex1 = "#C8DEC0";
+                DualColorHex2 = "#2E7D32";
                 return;
             }
 
