@@ -3639,3 +3639,66 @@ body.mobile-mode .toolbar-controls .toolbar-action-buttons .btn {
     font-size: 11px !important;
   }
 }
+
+/* The percentage subtotal is one contained row with five explicit bounded regions. */
+.exchange-table .subtotal-row.percent-row .percent-row-inner {
+  width: 100% !important;
+  max-width: 100% !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+
+.exchange-table .subtotal-row.percent-row .percent-summary-grid {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) repeat(4, minmax(58px, 82px));
+  align-items: stretch;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  height: 38px;
+  overflow: hidden;
+  box-sizing: border-box;
+  background: #fefce8;
+}
+
+.exchange-table .subtotal-row.percent-row .percent-summary-grid > * {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+  border-left: 1px solid #cbd5e1;
+  padding: 6px 3px;
+  line-height: 1.2;
+}
+
+.exchange-table .subtotal-row.percent-row .percent-summary-grid > .subtotal-title {
+  justify-content: flex-start;
+  border-left: 0;
+  padding-inline: 10px;
+  white-space: normal;
+  text-align: left;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 768px) {
+  .exchange-table .subtotal-row.percent-row .percent-summary-grid {
+    grid-template-columns: minmax(112px, 1fr) repeat(4, minmax(48px, 58px));
+    height: 34px;
+  }
+
+  .exchange-table .subtotal-row.percent-row .percent-summary-grid > * {
+    padding: 4px 1px;
+    font-size: 11px !important;
+  }
+
+  .exchange-table .subtotal-row.percent-row .percent-summary-grid > .subtotal-title {
+    padding-inline: 5px;
+  }
+}

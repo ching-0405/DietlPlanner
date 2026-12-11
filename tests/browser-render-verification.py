@@ -11,15 +11,18 @@ def prepare_and_measure_colors(page):
           if (typeof menuRecipes !== "undefined") {
             for (const item of [
               {day:1,meal:"午餐",dish:"",food:"蛤蠣",category:"蔬菜類",ex:1,rawWeight:160,color:""},
+              {day:1,meal:"午餐",dish:"",food:"文蛤",category:"蔬菜類",ex:1,rawWeight:160,color:""},
               {day:1,meal:"午餐",dish:"",food:"蝦仁",category:"蔬菜類",ex:1,rawWeight:50,color:""},
               {day:1,meal:"午餐",dish:"",food:"豬肝",category:"蔬菜類",ex:1,rawWeight:30,color:""}
             ]) {
               if (!menuRecipes.some(r => r.food === item.food)) menuRecipes.push(item);
             }
+            const mealFilter = document.getElementById("cboMealFilter");
+            if (mealFilter) mealFilter.value = "全部";
             if (typeof renderMenuRecipes === "function") renderMenuRecipes();
           }
-          const targetNames = ["蛤蠣","蝦仁","豬肝"];
-          const targetRows = [...document.querySelectorAll("#menuRecipeTableBody tr")].slice(-3);
+          const targetNames = ["蛤蠣","文蛤","蝦仁","豬肝"];
+          const targetRows = [...document.querySelectorAll("#menuRecipeTableBody tr")].slice(-4);
           targetRows.forEach((row, i) => {
               const input = row.querySelector(".col-food-cell input");
               if (input) {
@@ -30,18 +33,18 @@ def prepare_and_measure_colors(page):
           });
           if (typeof renderMenuRecipes === "function") renderMenuRecipes();
           const rows = [...document.querySelectorAll("#menuRecipeTableBody tr")].filter(r =>
-            ["蛤蠣","蝦仁","豬肝"].some(n => r.textContent.includes(n))
+            ["蛤蠣","文蛤","蝦仁","豬肝"].some(n => r.textContent.includes(n))
           );
           const colors = rows.map(r => {
             const text = r.textContent;
-            const food = ["蛤蠣","蝦仁","豬肝"].find(n => text.includes(n)) || "";
+            const food = ["蛤蠣","文蛤","蝦仁","豬肝"].find(n => text.includes(n)) || "";
             return {food, text:r.querySelector(".color-tag")?.textContent.trim() || ""};
           });
           const rendered = [...document.querySelectorAll("#menuRecipeTableBody tr")].map(r => ({
             food:r.querySelector(".col-food-cell input")?.value || "",
             text:r.querySelector(".col-color-cell .color-tag")?.textContent.trim() || ""
-          })).filter(item => ["蛤蠣","蝦仁","豬肝"].includes(item.food));
-          const direct = ["蛤蠣","蝦仁","豬肝"].map(food => ({
+          })).filter(item => ["蛤蠣","文蛤","蝦仁","豬肝"].includes(item.food));
+          const direct = ["蛤蠣","文蛤","蝦仁","豬肝"].map(food => ({
             food,
             text:typeof detectFoodColor === "function" ? detectFoodColor(food, "蔬菜類") : ""
           }));
@@ -77,6 +80,19 @@ def measure_percent_row(page):
           });
           const tableRect = table?.getBoundingClientRect();
           const rowRect = row?.getBoundingClientRect();
+          const grid = row?.querySelector(".percent-summary-grid");
+          const gridRect = grid?.getBoundingClientRect();
+          const gridChildren = grid ? [...grid.children].map(c => {
+            const rect = c.getBoundingClientRect();
+            return {
+              text:c.textContent.trim(),
+              left:rect.left,
+              right:rect.right,
+              width:rect.width,
+              clientWidth:c.clientWidth,
+              scrollWidth:c.scrollWidth
+            };
+          }) : [];
           return {
             overflow,
             tableLeft:tableRect?.left || 0,
@@ -84,7 +100,11 @@ def measure_percent_row(page):
             tableWidth:tableRect?.width || 0,
             rowLeft:rowRect?.left || 0,
             rowRight:rowRect?.right || 0,
-            rowWidth:rowRect?.width || 0
+            rowWidth:rowRect?.width || 0,
+            gridLeft:gridRect?.left || 0,
+            gridRight:gridRect?.right || 0,
+            gridWidth:gridRect?.width || 0,
+            gridChildren
           };
         }
         """
@@ -125,17 +145,20 @@ with sync_playwright() as playwright:
 
     assert desktop["direct"] == [
         {"food": "蛤蠣", "text": "白色"},
+        {"food": "文蛤", "text": "白色"},
         {"food": "蝦仁", "text": "白色"},
         {"food": "豬肝", "text": "棕褐色"},
     ]
     if desktop["rendered"]:
         assert desktop["rendered"] == [
             {"food": "蛤蠣", "text": "白色"},
+            {"food": "文蛤", "text": "白色"},
             {"food": "蝦仁", "text": "白色"},
             {"food": "豬肝", "text": "棕褐色"},
         ]
     assert mobile["direct"] == [
         {"food": "蛤蠣", "text": "白色"},
+        {"food": "文蛤", "text": "白色"},
         {"food": "蝦仁", "text": "白色"},
         {"food": "豬肝", "text": "棕褐色"},
     ]
@@ -143,6 +166,12 @@ with sync_playwright() as playwright:
     for result in (desktop, mobile):
         assert result["rowLeft"] >= result["tableLeft"] - 1
         assert result["rowRight"] <= result["tableRight"] + 1
+        assert result["gridLeft"] >= result["rowLeft"] - 1
+        assert result["gridRight"] <= result["rowRight"] + 1
+        for child in result["gridChildren"]:
+            assert child["left"] >= result["gridLeft"] - 1
+            assert child["right"] <= result["gridRight"] + 1
+            assert child["scrollWidth"] <= child["clientWidth"] + 1
         for cell in result["overflow"]:
             assert cell["left"] >= result["tableLeft"] - 1
             assert cell["right"] <= result["tableRight"] + 1
