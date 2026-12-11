@@ -2359,7 +2359,11 @@ function getFixedIngredientOverride(foodName) {
 
 function normalizeFoodCategory(cat, foodName = "") {
   const fixedIngredient = getFixedIngredientOverride(foodName);
-  if (fixedIngredient.category) return "豆魚蛋肉";
+  if (fixedIngredient.category) {
+    return PROTEIN_EXCHANGE_CATEGORIES.includes(fixedIngredient.category)
+      ? "豆魚蛋肉"
+      : normalizeFoodCategory(fixedIngredient.category);
+  }
   const seasoningCategory = getSeasoningCategory(foodName);
   if (seasoningCategory) return seasoningCategory;
   if (!cat) return "自訂食材";
@@ -2439,7 +2443,9 @@ function getDesignedProteinCategories(mealKey = "") {
 
 function getProteinExchangeCategory(foodName, category = "") {
   const fixedIngredient = getFixedIngredientOverride(foodName);
-  if (fixedIngredient.category) return fixedIngredient.category;
+  if (PROTEIN_EXCHANGE_CATEGORIES.includes(fixedIngredient.category)) {
+    return fixedIngredient.category;
+  }
   if (PROTEIN_EXCHANGE_CATEGORIES.includes(category)) return category;
   const matchedEx = findOfficialFoodExchangeItem(foodName, category);
   if (!matchedEx || !String(matchedEx.category || "").includes("豆魚蛋肉")) return "";
@@ -2524,7 +2530,11 @@ function detectFoodCategory(foodName) {
   const n = foodName.trim().toLowerCase();
   if (!n) return "自訂食材";
   const fixedIngredient = getFixedIngredientOverride(n);
-  if (fixedIngredient.category) return "豆魚蛋肉";
+  if (fixedIngredient.category) {
+    return PROTEIN_EXCHANGE_CATEGORIES.includes(fixedIngredient.category)
+      ? "豆魚蛋肉"
+      : normalizeFoodCategory(fixedIngredient.category);
+  }
   const seasoningCategory = getSeasoningCategory(n);
   if (seasoningCategory) return seasoningCategory;
   if (n.includes("鴻喜菇")) return "蔬菜類";

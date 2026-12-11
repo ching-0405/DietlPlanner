@@ -27,6 +27,12 @@ vm.createContext(context);
 vm.runInContext(
   [
     extractFunction(appSource, "getFixedIngredientOverride"),
+    "const PROTEIN_EXCHANGE_CATEGORIES = [\"豆魚蛋肉類(低脂)\", \"豆魚蛋肉類(中脂)\", \"豆魚蛋肉類(高脂)\"];",
+    "const STANDARD_FOOD_CATEGORIES = [\"豆魚蛋肉\", \"全穀雜糧\", \"低氮澱粉\", \"蔬菜類\", \"調味\", \"調味蔬菜\", \"水果類\", \"乳品類\", \"油脂與堅果種子\", \"自訂食材\"];",
+    "function findOfficialFoodExchangeItem() { return null; }",
+    extractFunction(appSource, "getProteinExchangeCategory"),
+    extractFunction(appSource, "getSeasoningCategory"),
+    extractFunction(appSource, "normalizeFoodCategory"),
     extractFunction(appSource, "detectFoodCategory"),
     extractFunction(appSource, "detectFoodColor"),
     extractFunction(appSource, "getDualFoodColorPalette"),
@@ -35,27 +41,38 @@ vm.runInContext(
 );
 
 const cases = [
-  ["蛤蠣", "豆魚蛋肉類(低脂)", "白色"],
-  ["蛤蜊", "豆魚蛋肉類(低脂)", "白色"],
-  ["文蛤", "豆魚蛋肉類(低脂)", "白色"],
-  ["蝦仁", "豆魚蛋肉類(低脂)", "橙色/紅色"],
-  ["豬肝", "豆魚蛋肉類(低脂)", "棕褐色"],
-  ["小白菜", "蔬菜類", "嫩綠色/深綠色"],
+  ["蛤蠣", "豆魚蛋肉", "豆魚蛋肉類(低脂)", "白色"],
+  ["蛤蜊", "豆魚蛋肉", "豆魚蛋肉類(低脂)", "白色"],
+  ["文蛤", "豆魚蛋肉", "豆魚蛋肉類(低脂)", "白色"],
+  ["蝦仁", "豆魚蛋肉", "豆魚蛋肉類(低脂)", "橙色/紅色"],
+  ["豬肝", "豆魚蛋肉", "豆魚蛋肉類(低脂)", "棕褐色"],
+  ["小白菜", "蔬菜類", "", "嫩綠色/深綠色"],
 ];
 
-for (const [name, category, color] of cases) {
+for (const [name, category, proteinCategory, color] of cases) {
   const override = vm.runInContext(`getFixedIngredientOverride(${JSON.stringify(name)})`, context);
-  assert.strictEqual(override.category, category, `${name} category`);
+  assert.strictEqual(override.category, proteinCategory || category, `${name} override category`);
   if (["蛤蠣", "蛤蜊", "文蛤"].includes(name)) {
     assert.strictEqual(override.rawWeight, 160, `${name} raw weight`);
   }
 
   const detectedCategory = vm.runInContext(`detectFoodCategory(${JSON.stringify(name)})`, context);
-  assert.strictEqual(detectedCategory, "豆魚蛋肉", `${name} detected category`);
+  assert.strictEqual(detectedCategory, category, `${name} detected category`);
 
   const detectedColor = vm.runInContext(`detectFoodColor(${JSON.stringify(name)}, "蔬菜類")`, context);
   assert.strictEqual(detectedColor, color, `${name} color`);
 }
+
+assert.strictEqual(
+  vm.runInContext('getProteinExchangeCategory("小白菜", "蔬菜類")', context),
+  "",
+  "Vegetable overrides must not be treated as protein categories"
+);
+assert.strictEqual(
+  vm.runInContext('getProteinExchangeCategory("蝦仁", "豆魚蛋肉類(低脂)")', context),
+  "豆魚蛋肉類(低脂)",
+  "Protein overrides must preserve their protein category"
+);
 
 const shrimpPalette = vm.runInContext(
   'getDualFoodColorPalette("蝦仁")',
