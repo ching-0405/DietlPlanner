@@ -949,7 +949,6 @@ function renderExchangeTable() {
         <td class="val-orange" id="row_f_${idx}">0</td>
         <td class="val-red" id="row_c_${idx}">0</td>
         <td class="val-blue" id="row_kcal_${idx}">0</td>
-        <td class="macro-percent-summary" aria-hidden="true"></td>
       </tr>
     `;
   }).join("");
