@@ -1242,7 +1242,33 @@ body:not(.mobile-mode) .exchange-table td {
 .subtotal-row.percent-row td {
   font-size: 15px !important;
   padding: 8px 6px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  box-sizing: border-box;
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+.subtotal-row.percent-row .subtotal-title {
+  line-height: 1.35;
+  white-space: normal;
+  overflow: hidden;
+  text-overflow: clip;
+}
+
+.subtotal-row.percent-row td.val-green,
+.subtotal-row.percent-row td.val-orange,
+.subtotal-row.percent-row td.val-red,
+.subtotal-row.percent-row td.val-blue {
+  width: 82px;
+  min-width: 82px;
+  max-width: 82px;
+  padding-inline: 3px !important;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+  text-align: center;
 }
 
 .subtotal-title {
@@ -1958,6 +1984,34 @@ body.mobile-mode .meal-guidance-table td:nth-child(n + 3) {
 .color-tag.嫩綠色 { background: #a8d878; color: #1f2937; }
 .color-tag.棕褐色 { background: #a16207; color: #ffffff; }
 .color-tag.其他 { background: #64748b; color: #ffffff; }
+
+.dual-color-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
+  padding: 3px 5px 3px 3px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9999px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+  white-space: nowrap;
+}
+
+.dual-color-block {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  border-radius: 9999px;
+  border: 1px solid rgba(15,23,42,0.12);
+}
+
+.dual-color-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #334155;
+  line-height: 1;
+}
 
 /* 彈窗 Modal */
 .modal-overlay {
@@ -3569,4 +3623,247 @@ body.mobile-mode .toolbar-controls .toolbar-action-buttons .btn {
   color: #64748b;
   text-align: center;
   line-height: 1.5;
+}
+
+/* 三大營養素百分比加總列：文字與數值均限制在各自格框內 */
+.exchange-table .subtotal-row.percent-row {
+  table-layout: fixed;
+}
+
+.exchange-table .subtotal-row.percent-row td {
+  box-sizing: border-box;
+  vertical-align: middle;
+  overflow: hidden;
+}
+
+.exchange-table .subtotal-row.percent-row .subtotal-title {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+
+/* Final browser-render safeguards: later mobile/desktop rules must not restore nowrap/overflow. */
+.exchange-table tbody.subtotal-tbody .subtotal-row.percent-row td {
+  box-sizing: border-box !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+  text-overflow: clip !important;
+  vertical-align: middle !important;
+}
+
+.exchange-table tbody.subtotal-tbody .subtotal-row.percent-row .subtotal-title {
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  word-break: normal !important;
+  line-height: 1.25 !important;
+}
+
+.exchange-table tbody.subtotal-tbody .subtotal-row.percent-row td.val-green,
+.exchange-table tbody.subtotal-tbody .subtotal-row.percent-row td.val-orange,
+.exchange-table tbody.subtotal-tbody .subtotal-row.percent-row td.val-red,
+.exchange-table tbody.subtotal-tbody .subtotal-row.percent-row td.val-blue {
+  width: auto !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  padding: 6px 2px !important;
+  font-size: 13px !important;
+  white-space: nowrap !important;
+  text-align: center !important;
+}
+
+@media (max-width: 768px) {
+  .exchange-table tbody.subtotal-tbody .subtotal-row.percent-row td {
+    padding: 4px 1px !important;
+  }
+
+  .exchange-table tbody.subtotal-tbody .subtotal-row.percent-row td.val-green,
+  .exchange-table tbody.subtotal-tbody .subtotal-row.percent-row td.val-orange,
+  .exchange-table tbody.subtotal-tbody .subtotal-row.percent-row td.val-red,
+  .exchange-table tbody.subtotal-tbody .subtotal-row.percent-row td.val-blue {
+    width: 58px !important;
+    max-width: 58px !important;
+    min-width: 58px !important;
+    font-size: 11px !important;
+  }
+}
+
+/* The percentage subtotal is one contained row with five explicit bounded regions. */
+.exchange-table .subtotal-row.percent-row .percent-row-inner {
+  width: 100% !important;
+  max-width: 100% !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+
+.exchange-table .subtotal-row.percent-row .percent-summary-grid {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) repeat(4, minmax(58px, 82px));
+  align-items: stretch;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  height: 38px;
+  overflow: hidden;
+  box-sizing: border-box;
+  background: #fefce8;
+}
+
+.exchange-table .subtotal-row.percent-row .percent-summary-grid > * {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+  border-left: 1px solid #cbd5e1;
+  padding: 6px 3px;
+  line-height: 1.2;
+}
+
+.exchange-table .subtotal-row.percent-row .percent-summary-grid > .subtotal-title {
+  justify-content: flex-start;
+  border-left: 0;
+  padding-inline: 10px;
+  white-space: normal;
+  text-align: left;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 768px) {
+  .exchange-table .subtotal-row.percent-row .percent-summary-grid {
+    grid-template-columns: minmax(112px, 1fr) repeat(4, minmax(48px, 58px));
+    height: 34px;
+  }
+
+  .exchange-table .subtotal-row.percent-row .percent-summary-grid > * {
+    padding: 4px 1px;
+    font-size: 11px !important;
+  }
+
+  .exchange-table .subtotal-row.percent-row .percent-summary-grid > .subtotal-title {
+    padding-inline: 5px;
+  }
+}
+
+/* Native 16-column percentage subtotal: keep every value in its own table column. */
+.exchange-table tbody.subtotal-tbody .subtotal-row.percent-row {
+  table-layout: fixed;
+  background: #fefce8;
+}
+
+.exchange-table tbody.subtotal-tbody .subtotal-row.percent-row td {
+  height: 38px;
+  box-sizing: border-box;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+  vertical-align: middle;
+}
+
+.exchange-table tbody.subtotal-tbody .subtotal-row.percent-row .percent-title {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+  padding-inline: 8px;
+  line-height: 1.25;
+}
+
+.exchange-table tbody.subtotal-tbody .subtotal-row.percent-row .percent-ex-placeholder,
+.exchange-table tbody.subtotal-tbody .subtotal-row.percent-row .percent-meals-placeholder {
+  padding: 0;
+}
+
+.exchange-table tbody.subtotal-tbody .subtotal-row.percent-row .percent-protein,
+.exchange-table tbody.subtotal-tbody .subtotal-row.percent-row .percent-fat,
+.exchange-table tbody.subtotal-tbody .subtotal-row.percent-row .percent-carb,
+.exchange-table tbody.subtotal-tbody .subtotal-row.percent-row .percent-total {
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+  padding: 6px 2px;
+  font-size: 13px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.exchange-table tbody.subtotal-tbody .subtotal-row.protein-per-kg-row td {
+  box-sizing: border-box;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+#valProteinPerKg {
+  font-size: 13px !important;
+  padding: 6px 2px !important;
+}
+
+@media (max-width: 768px) {
+  .exchange-table tbody.subtotal-tbody .subtotal-row.percent-row td {
+    height: 34px;
+    padding: 4px 1px;
+  }
+
+  .exchange-table tbody.subtotal-tbody .subtotal-row.percent-row .percent-title {
+    padding-inline: 5px;
+  }
+
+  .exchange-table tbody.subtotal-tbody .subtotal-row.percent-row .percent-protein,
+  .exchange-table tbody.subtotal-tbody .subtotal-row.percent-row .percent-fat,
+  .exchange-table tbody.subtotal-tbody .subtotal-row.percent-row .percent-carb,
+  .exchange-table tbody.subtotal-tbody .subtotal-row.percent-row .percent-total {
+    width: 58px;
+    max-width: 58px;
+    min-width: 58px;
+    font-size: 11px !important;
+  }
+}
+
+/* Protein/fat/carb grams with their percentages directly underneath. */
+.exchange-table tbody.subtotal-tbody .subtotal-row.grams-row .grams-percent-cell {
+  height: 52px;
+  padding: 5px 3px !important;
+  text-align: center;
+  vertical-align: middle;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.exchange-table tbody.subtotal-tbody .subtotal-row.grams-row .grams-percent-cell .gram-value {
+  display: block;
+  font-size: 15px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.exchange-table tbody.subtotal-tbody .subtotal-row.grams-row .grams-percent-cell .macro-percent-under {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+}
+
+@media (max-width: 768px) {
+  .exchange-table tbody.subtotal-tbody .subtotal-row.grams-row .grams-percent-cell {
+    height: 44px;
+    padding: 3px 1px !important;
+  }
+
+  .exchange-table tbody.subtotal-tbody .subtotal-row.grams-row .grams-percent-cell .gram-value {
+    font-size: 12px;
+  }
+
+  .exchange-table tbody.subtotal-tbody .subtotal-row.grams-row .grams-percent-cell .macro-percent-under {
+    margin-top: 2px;
+    font-size: 10px;
+  }
 }
