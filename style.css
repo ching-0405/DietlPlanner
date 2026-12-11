@@ -3702,3 +3702,65 @@ body.mobile-mode .toolbar-controls .toolbar-action-buttons .btn {
     padding-inline: 5px;
   }
 }
+
+/* Native 16-column percentage subtotal: keep every value in its own table column. */
+.exchange-table tbody.subtotal-tbody .subtotal-row.percent-row {
+  table-layout: fixed;
+  background: #fefce8;
+}
+
+.exchange-table tbody.subtotal-tbody .subtotal-row.percent-row td {
+  height: 38px;
+  box-sizing: border-box;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+  vertical-align: middle;
+}
+
+.exchange-table tbody.subtotal-tbody .subtotal-row.percent-row .percent-title {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+  padding-inline: 8px;
+  line-height: 1.25;
+}
+
+.exchange-table tbody.subtotal-tbody .subtotal-row.percent-row .percent-ex-placeholder,
+.exchange-table tbody.subtotal-tbody .subtotal-row.percent-row .percent-meals-placeholder {
+  padding: 0;
+}
+
+.exchange-table tbody.subtotal-tbody .subtotal-row.percent-row .percent-protein,
+.exchange-table tbody.subtotal-tbody .subtotal-row.percent-row .percent-fat,
+.exchange-table tbody.subtotal-tbody .subtotal-row.percent-row .percent-carb,
+.exchange-table tbody.subtotal-tbody .subtotal-row.percent-row .percent-total {
+  width: 82px;
+  max-width: 82px;
+  min-width: 82px;
+  padding: 6px 3px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+@media (max-width: 768px) {
+  .exchange-table tbody.subtotal-tbody .subtotal-row.percent-row td {
+    height: 34px;
+    padding: 4px 1px;
+  }
+
+  .exchange-table tbody.subtotal-tbody .subtotal-row.percent-row .percent-title {
+    padding-inline: 5px;
+  }
+
+  .exchange-table tbody.subtotal-tbody .subtotal-row.percent-row .percent-protein,
+  .exchange-table tbody.subtotal-tbody .subtotal-row.percent-row .percent-fat,
+  .exchange-table tbody.subtotal-tbody .subtotal-row.percent-row .percent-carb,
+  .exchange-table tbody.subtotal-tbody .subtotal-row.percent-row .percent-total {
+    width: 58px;
+    max-width: 58px;
+    min-width: 58px;
+    font-size: 11px !important;
+  }
+}

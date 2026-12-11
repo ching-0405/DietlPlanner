@@ -81,8 +81,7 @@ def measure_percent_row(page):
           const tableRect = table?.getBoundingClientRect();
           const rowRect = row?.getBoundingClientRect();
           const grid = row?.querySelector(".percent-summary-grid");
-          const gridRect = grid?.getBoundingClientRect();
-          const gridChildren = grid ? [...grid.children].map(c => {
+          const nativeCells = row ? [...row.querySelectorAll(".percent-protein,.percent-fat,.percent-carb,.percent-total")].map(c => {
             const rect = c.getBoundingClientRect();
             return {
               text:c.textContent.trim(),
@@ -101,10 +100,7 @@ def measure_percent_row(page):
             rowLeft:rowRect?.left || 0,
             rowRight:rowRect?.right || 0,
             rowWidth:rowRect?.width || 0,
-            gridLeft:gridRect?.left || 0,
-            gridRight:gridRect?.right || 0,
-            gridWidth:gridRect?.width || 0,
-            gridChildren
+            nativeCells
           };
         }
         """
@@ -166,12 +162,11 @@ with sync_playwright() as playwright:
     for result in (desktop, mobile):
         assert result["rowLeft"] >= result["tableLeft"] - 1
         assert result["rowRight"] <= result["tableRight"] + 1
-        assert result["gridLeft"] >= result["rowLeft"] - 1
-        assert result["gridRight"] <= result["rowRight"] + 1
-        for child in result["gridChildren"]:
-            assert child["left"] >= result["gridLeft"] - 1
-            assert child["right"] <= result["gridRight"] + 1
-            assert child["scrollWidth"] <= child["clientWidth"] + 1
+        assert len(result["nativeCells"]) == 4
+        for cell in result["nativeCells"]:
+            assert cell["left"] >= result["tableLeft"] - 1
+            assert cell["right"] <= result["tableRight"] + 1
+            assert cell["scrollWidth"] <= cell["clientWidth"] + 1
         for cell in result["overflow"]:
             assert cell["left"] >= result["tableLeft"] - 1
             assert cell["right"] <= result["tableRight"] + 1
