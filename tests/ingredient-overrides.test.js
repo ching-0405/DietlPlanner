@@ -36,6 +36,7 @@ vm.runInContext(
 
 const cases = [
   ["蛤蠣", "豆魚蛋肉類(低脂)", "白色"],
+  ["蛤蜊", "豆魚蛋肉類(低脂)", "白色"],
   ["文蛤", "豆魚蛋肉類(低脂)", "白色"],
   ["蝦仁", "豆魚蛋肉類(低脂)", "橙色/紅色"],
   ["豬肝", "豆魚蛋肉類(低脂)", "棕褐色"],
@@ -45,6 +46,9 @@ const cases = [
 for (const [name, category, color] of cases) {
   const override = vm.runInContext(`getFixedIngredientOverride(${JSON.stringify(name)})`, context);
   assert.strictEqual(override.category, category, `${name} category`);
+  if (["蛤蠣", "蛤蜊", "文蛤"].includes(name)) {
+    assert.strictEqual(override.rawWeight, 160, `${name} raw weight`);
+  }
 
   const detectedCategory = vm.runInContext(`detectFoodCategory(${JSON.stringify(name)})`, context);
   assert.strictEqual(detectedCategory, "豆魚蛋肉", `${name} detected category`);
