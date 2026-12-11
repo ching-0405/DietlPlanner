@@ -2676,8 +2676,10 @@ function renderFoodColorTag(foodName, color) {
   const palette = getDualFoodColorPalette(foodName);
   if (palette) {
     return `<span class="dual-color-tag" title="AI 自動辨識：${palette.label}" aria-label="${palette.label}">
-      <span class="dual-color-block" style="background:${palette.colors[0]}"></span>
-      <span class="dual-color-block" style="background:${palette.colors[1]}"></span>
+      <span class="dual-color-stack" aria-hidden="true">
+        <span class="dual-color-block" style="background:${palette.colors[0]}"></span>
+        <span class="dual-color-block" style="background:${palette.colors[1]}"></span>
+      </span>
       <span class="dual-color-label">${palette.label}</span>
     </span>`;
   }
