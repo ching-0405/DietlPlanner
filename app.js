@@ -949,6 +949,7 @@ function renderExchangeTable() {
         <td class="val-orange" id="row_f_${idx}">0</td>
         <td class="val-red" id="row_c_${idx}">0</td>
         <td class="val-blue" id="row_kcal_${idx}">0</td>
+        <td class="macro-percent-summary" aria-hidden="true"></td>
       </tr>
     `;
   }).join("");
@@ -1160,7 +1161,6 @@ function calcExchangeTotals() {
   document.getElementById("pctCarb").innerText = `${pctC.toFixed(1)} %`;
   document.getElementById("pctProtein").innerText = `${pctP.toFixed(1)} %`;
   document.getElementById("pctFat").innerText = `${pctF.toFixed(1)} %`;
-
   // 計算每公斤體重蛋白質 (蛋白質 g / 實際體重 kg)
   const userWeight = parseFloat(document.getElementById("inWeight")?.value) || 0;
   const proPerKgEl = document.getElementById("valProteinPerKg");

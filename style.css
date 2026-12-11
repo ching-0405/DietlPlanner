@@ -1081,6 +1081,7 @@ body:not(.mobile-mode) .exchange-table td {
 .exchange-table .col-total-macro { min-width: 66px; width: 6.5%; }
 .exchange-table .col-total-p-col { min-width: 82px; width: 82px; }
 .exchange-table .col-total-kcal { min-width: 82px; width: 8.5%; }
+.exchange-table .col-total-percent { min-width: 150px; width: 14%; }
 
 .exchange-table th,
 .exchange-table td {
@@ -1111,13 +1112,24 @@ body:not(.mobile-mode) .exchange-table td {
 .col-total-p,
 .col-total-f,
 .col-total-c,
-.col-total-kcal {
+.col-total-kcal,
+.col-total-percent {
   white-space: normal !important;
   word-break: keep-all;
   line-height: 1.3;
   padding: 6px 3px !important;
   font-size: 12.5px !important;
   overflow: hidden;
+}
+
+.macro-percent-summary {
+  min-width: 150px;
+  white-space: normal !important;
+  line-height: 1.5;
+}
+
+.macro-percent-summary > span {
+  display: block;
 }
 
 .col-total-p {
@@ -3076,11 +3088,18 @@ body.mobile-mode .exchange-table .col-cat {
 body.mobile-mode .col-total-p,
 body.mobile-mode .col-total-f,
 body.mobile-mode .col-total-c,
-body.mobile-mode .col-total-kcal {
+body.mobile-mode .col-total-kcal,
+body.mobile-mode .col-total-percent {
   min-width: 46px !important;
   font-size: 11px !important;
   padding: 4px 2px !important;
   white-space: nowrap !important;
+}
+
+body.mobile-mode .macro-percent-summary {
+  min-width: 100px !important;
+  font-size: 10px !important;
+  white-space: normal !important;
 }
 
 body.mobile-mode .exchange-table tbody td.val-green,
