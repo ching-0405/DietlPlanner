@@ -1230,7 +1230,33 @@ body:not(.mobile-mode) .exchange-table td {
 .subtotal-row.percent-row td {
   font-size: 15px !important;
   padding: 8px 6px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  box-sizing: border-box;
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+.subtotal-row.percent-row .subtotal-title {
+  line-height: 1.35;
+  white-space: normal;
+  overflow: hidden;
+  text-overflow: clip;
+}
+
+.subtotal-row.percent-row td.val-green,
+.subtotal-row.percent-row td.val-orange,
+.subtotal-row.percent-row td.val-red,
+.subtotal-row.percent-row td.val-blue {
+  width: 82px;
+  min-width: 82px;
+  max-width: 82px;
+  padding-inline: 3px !important;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+  text-align: center;
 }
 
 .subtotal-title {
@@ -3550,4 +3576,21 @@ body.mobile-mode .toolbar-controls .toolbar-action-buttons .btn {
   color: #64748b;
   text-align: center;
   line-height: 1.5;
+}
+
+/* 三大營養素百分比加總列：文字與數值均限制在各自格框內 */
+.exchange-table .subtotal-row.percent-row {
+  table-layout: fixed;
+}
+
+.exchange-table .subtotal-row.percent-row td {
+  box-sizing: border-box;
+  vertical-align: middle;
+  overflow: hidden;
+}
+
+.exchange-table .subtotal-row.percent-row .subtotal-title {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
 }

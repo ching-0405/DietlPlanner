@@ -761,6 +761,16 @@ function applyRatioPreset(carb, fat, protein) {
 }
 
 // 計算三大營養素目標克數與檢核 (原系統介面邏輯)
+function getMacroRatioLimitWarnings(ratioC, ratioF, ratioP, isDiseaseModeActive) {
+  if (isDiseaseModeActive) return [];
+
+  const warnings = [];
+  if (ratioC > 60) warnings.push({ key: "carb", label: "醣類", ratio: ratioC, max: 60 });
+  if (ratioF > 30) warnings.push({ key: "fat", label: "脂質", ratio: ratioF, max: 30 });
+  if (ratioP > 20) warnings.push({ key: "protein", label: "蛋白質", ratio: ratioP, max: 20 });
+  return warnings;
+}
+
 function calcMacroTargets() {
   const targetKcal = parseFloat(document.getElementById("inTargetKcal").value) || 2000;
   const ratioC = parseFloat(document.getElementById("inRatioC").value) || 0;
@@ -808,9 +818,7 @@ function calcMacroTargets() {
     if (ratioC < 50 || ratioC > 60) warnings.push(`醣類 (${ratioC}%) 未達或超出建議區間 50~60%`);
     if (ratioF < 20 || ratioF > 30) warnings.push(`脂質 (${ratioF}%) 未達或超出建議區間 20~30%`);
     if (ratioP < 10 || ratioP > 20) warnings.push(`蛋白質 (${ratioP}%) 未達或超出建議區間 10~20%`);
-    if (ratioC > 60) limitWarnings.push({ key: "carb", label: "醣類", ratio: ratioC, max: 60 });
-    if (ratioF > 30) limitWarnings.push({ key: "fat", label: "脂質", ratio: ratioF, max: 30 });
-    if (ratioP > 20) limitWarnings.push({ key: "protein", label: "蛋白質", ratio: ratioP, max: 20 });
+    limitWarnings.push(...getMacroRatioLimitWarnings(ratioC, ratioF, ratioP, false));
   }
 
   updateRatioLimitDialog(limitWarnings);
