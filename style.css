@@ -3776,13 +3776,32 @@ body.mobile-mode .toolbar-controls .toolbar-action-buttons .btn {
 
 .exchange-table tbody.subtotal-tbody .subtotal-row.protein-per-kg-row td {
   box-sizing: border-box;
-  overflow: hidden;
+  overflow: visible;
   white-space: nowrap;
 }
 
 #valProteinPerKg {
   font-size: 13px !important;
   padding: 6px 2px !important;
+}
+
+.exchange-table tbody.subtotal-tbody .protein-per-kg-merged {
+  display: table-cell;
+  text-align: left !important;
+  padding: 8px 12px !important;
+  color: #0f766e;
+}
+
+.exchange-table tbody.subtotal-tbody .protein-per-kg-merged #valProteinPerKg {
+  display: inline-block;
+  margin-left: 14px;
+  min-width: 0;
+  color: #047857;
+  text-align: left;
+  font-size: 15px !important;
+  padding: 0 !important;
+  position: static;
+  z-index: auto;
 }
 
 @media (max-width: 768px) {
@@ -3884,4 +3903,32 @@ body.mobile-mode .toolbar-controls .toolbar-action-buttons .btn {
     min-width: 58px;
     padding: 4px 1px !important;
   }
+}
+
+/* 合併儲存格：標題與數值在同一列，避免欄位切割或遮擋 */
+.exchange-table tbody.subtotal-tbody .protein-per-kg-row .protein-per-kg-merged {
+  display: table-cell !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: 38px;
+  padding: 8px 12px !important;
+  text-align: left !important;
+  white-space: nowrap;
+  overflow: visible !important;
+}
+
+.exchange-table tbody.subtotal-tbody .protein-per-kg-row .protein-per-kg-merged #valProteinPerKg {
+  display: inline-block !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin-left: 14px;
+  padding: 0 !important;
+  position: static !important;
+  z-index: auto !important;
+  font-size: 15px !important;
+  text-align: left !important;
+  white-space: nowrap;
+  overflow: visible !important;
 }
