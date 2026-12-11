@@ -1018,6 +1018,9 @@ function initMealCountSelector() {
       mealKeyOrder.filter(key => !activeMealKeys.includes(key)).forEach(key => {
         item[key] = 0;
       });
+      if (count === 1) {
+        item.b = Number(item.ex) || 0;
+      }
     });
     renderExchangeTable();
     updateMealChipsBar();
@@ -1035,6 +1038,7 @@ function updateMealCountUI() {
     const visible = activeMealKeys.includes(key);
     document.querySelectorAll(`.meal-col.meal-${key}, .meal-summary-${key}`).forEach(el => {
       el.hidden = !visible;
+      el.style.display = visible ? "" : "none";
     });
   });
   const placeholder = document.getElementById("mealSummaryPlaceholder") || document.querySelector(".percent-meals-placeholder");
