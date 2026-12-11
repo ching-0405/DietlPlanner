@@ -1042,6 +1042,23 @@ function updateMealCountUI() {
     mealHeader.colSpan = count;
     mealHeader.closest("table")?.classList.toggle("meal-count-one", count === 1);
   }
+  const colgroup = document.querySelector("#exchangeTable colgroup");
+  if (colgroup) {
+    const mealColsHtml = Array.from({ length: count }, () => '<col class="col-meal-ex">').join("");
+    colgroup.innerHTML = `
+      <col class="col-category">
+      <col class="col-macro col-macro-p-col">
+      <col class="col-macro">
+      <col class="col-macro">
+      <col class="col-macro">
+      <col class="col-design-ex">
+      ${mealColsHtml}
+      <col class="col-total-macro col-total-p-col">
+      <col class="col-total-macro">
+      <col class="col-total-macro">
+      <col class="col-total-kcal">
+    `;
+  }
   mealKeyOrder.forEach(key => {
     const visible = activeMealKeys.includes(key);
     document.querySelectorAll(`.meal-col.meal-${key}, .meal-summary-${key}`).forEach(el => {
