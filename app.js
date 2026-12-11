@@ -366,6 +366,7 @@ function syncSidebarClientCard() {
 
 function resetNewClient() {
   if (confirm("確定要建立新個案嗎？將會清空當前輸入內容。")) {
+    resetMenuPlanningDays();
     document.getElementById("inName").value = "新個案";
     document.getElementById("inChartNo").value = "P002";
     document.getElementById("inAge").value = "30";
@@ -1231,6 +1232,14 @@ function onMenuDayChanged(dayVal) {
   updateMealChipsBar();
   updateMenuSummaryCards();
   updateAllCompositionNutrientSummary();
+}
+
+function resetMenuPlanningDays() {
+  totalMenuDays = 1;
+  currentMenuDay = 1;
+  const daysInput = document.getElementById("inTotalMenuDays");
+  if (daysInput) daysInput.value = "1";
+  updateMenuDayOptions();
 }
 
 function openDaySettingModal() {

@@ -58,6 +58,8 @@ assert(htmlSource.includes('class="protein-per-kg-value"'));
 assert(htmlSource.includes('protein-per-kg-row" style="background: #ffffff;'));
 assert(appSource.includes("proteinTitle.colSpan = 9 + activeMealKeys.length"));
 assert(appSource.includes('classList.toggle("meal-count-one", count === 1)'));
+assert(appSource.includes("function resetMenuPlanningDays()"));
+assert(appSource.includes("resetMenuPlanningDays();"));
 assert(cssSource.includes(".exchange-table.meal-count-one .meal-count-selector"));
 
 console.log("Nutrient ratio warning and overflow tests passed");
