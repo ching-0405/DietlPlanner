@@ -4,7 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>飲食營養菜單設計系統</title>
+<<<<<<< HEAD
   <link rel="stylesheet" href="style.css?v=20261211-162411">
+=======
+  <link rel="stylesheet" href="style.css?v=20261211-1612-under-grams">
+>>>>>>> 121ed8cba573751e5d1b734300402929b77ff329
 </head>
 <body>
 
@@ -618,11 +622,21 @@
                 <td class="meal-summary-cell meal-summary-as count-summary-value" id="sumAs" aria-hidden="true"></td>
                 <td class="meal-summary-cell meal-summary-d count-summary-value" id="sumD" aria-hidden="true"></td>
                 <td class="meal-summary-cell meal-summary-ns count-summary-value" id="sumNs" aria-hidden="true"></td>
-                <td class="val-green" id="sumProteinGrams">65</td>
-                <td class="val-orange" id="sumFatGrams">43</td>
-                <td class="val-red" id="sumCarbGrams">187</td>
+                <td class="val-green grams-percent-cell">
+                  <div id="sumProteinGrams" class="gram-value">65</div>
+                  <div class="macro-percent-under" id="pctProtein">18.6 %</div>
+                </td>
+                <td class="val-orange grams-percent-cell">
+                  <div id="sumFatGrams" class="gram-value">43</div>
+                  <div class="macro-percent-under" id="pctFat">27.7 %</div>
+                </td>
+                <td class="val-red grams-percent-cell">
+                  <div id="sumCarbGrams" class="gram-value">187</div>
+                  <div class="macro-percent-under" id="pctCarb">53.6 %</div>
+                </td>
                 <td class="val-blue" id="sumTotalCalories">1425</td>
               </tr>
+<<<<<<< HEAD
               <tr class="subtotal-row percent-row">
                 <td colspan="5" class="subtotal-title percent-title"><strong>三大營養素百分比</strong></td>
                 <td class="text-muted percent-ex-placeholder"></td>
@@ -632,6 +646,8 @@
                 <td class="val-red percent-carb" id="pctCarb">53.6 %</td>
                 <td class="val-blue percent-total" id="pctTotal">0 kcal</td>
               </tr>
+=======
+>>>>>>> 121ed8cba573751e5d1b734300402929b77ff329
               <tr class="subtotal-row protein-per-kg-row" style="background: #f0fdf4; border-top: 1px solid #bbf7d0;">
                 <td colspan="5" class="subtotal-title" style="color: #0f766e;"><strong>每公斤體重蛋白質</strong></td>
                 <td class="text-muted"></td>
@@ -1382,7 +1398,11 @@
   <script src="app_data.js?v=20261130-155856"></script>
   <script src="dris_data.js?v=20261108-sticky-v3"></script>
   <script src="auth.js?v=20261207-case-overwrite-v1"></script>
+<<<<<<< HEAD
   <script src="app.js?v=20261211-162411"></script>
+=======
+  <script src="app.js?v=20261211-1612-under-grams"></script>
+>>>>>>> 121ed8cba573751e5d1b734300402929b77ff329
 
   <!-- 設定菜單天數彈窗 (Modal) -->
   <div class="modal-overlay" id="modalDaySettings">

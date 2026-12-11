@@ -3777,3 +3777,46 @@ body.mobile-mode .toolbar-controls .toolbar-action-buttons .btn {
     font-size: 11px !important;
   }
 }
+
+/* Protein/fat/carb grams with their percentages directly underneath. */
+.exchange-table tbody.subtotal-tbody .subtotal-row.grams-row .grams-percent-cell {
+  height: 52px;
+  padding: 5px 3px !important;
+  text-align: center;
+  vertical-align: middle;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.exchange-table tbody.subtotal-tbody .subtotal-row.grams-row .grams-percent-cell .gram-value {
+  display: block;
+  font-size: 15px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.exchange-table tbody.subtotal-tbody .subtotal-row.grams-row .grams-percent-cell .macro-percent-under {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+}
+
+@media (max-width: 768px) {
+  .exchange-table tbody.subtotal-tbody .subtotal-row.grams-row .grams-percent-cell {
+    height: 44px;
+    padding: 3px 1px !important;
+  }
+
+  .exchange-table tbody.subtotal-tbody .subtotal-row.grams-row .grams-percent-cell .gram-value {
+    font-size: 12px;
+  }
+
+  .exchange-table tbody.subtotal-tbody .subtotal-row.grams-row .grams-percent-cell .macro-percent-under {
+    margin-top: 2px;
+    font-size: 10px;
+  }
+}
