@@ -1039,8 +1039,6 @@ function updateMealCountUI() {
   });
   const placeholder = document.getElementById("mealSummaryPlaceholder") || document.querySelector(".percent-meals-placeholder");
   if (placeholder) placeholder.colSpan = count;
-  const placeholderProPerKg = document.getElementById("mealSummaryPlaceholderProPerKg");
-  if (placeholderProPerKg) placeholderProPerKg.colSpan = count;
 }
 
 function onMealExChanged(idx, mealKey, val) {
@@ -1898,7 +1896,10 @@ function findOfficialFoodExchangeItem(foodName, category = "") {
     "綠豆": "紅豆、綠豆、花豆、黑豆",
     "花生": "各式花生仁",
     "油": "大豆油、玉米油、花生油、葵花油、麻油、橄欖油、芥花油",
-    "植物油": "大豆油、玉米油、花生油、葵花油、麻油、橄欖油、芥花油"
+    "植物油": "大豆油、玉米油、花生油、葵花油、麻油、橄欖油、芥花油",
+    "蛤蠣": "文蛤",
+    "蛤蜊": "文蛤",
+    "文蛤": "文蛤"
   };
 
   if (SPECIAL_ALIASES[n]) {
@@ -2207,6 +2208,10 @@ function applyFoodNameAutoDetection(recipe, val) {
 
   if (fixedIngredient.category) {
     recipe.category = fixedIngredient.category;
+    if (fixedIngredient.rawWeight > 0) {
+      const exVal = Number(recipe.ex) || 1;
+      recipe.rawWeight = Math.round(fixedIngredient.rawWeight * exVal * 10) / 10;
+    }
   } else if (seasoningCategory) {
     recipe.category = seasoningCategory;
     recipe.ex = 0;
@@ -2332,8 +2337,9 @@ function getSeasoningCategory(foodName) {
 function getFixedIngredientOverride(foodName) {
   const name = String(foodName || "").trim().toLowerCase();
   if (!name) return {};
-  if (name === "蛤蠣" || name === "文蛤" || name.includes("蛤蠣") || name.includes("文蛤")) {
-    return { category: "豆魚蛋肉類(低脂)", color: "白色" };
+  if (name === "蛤蠣" || name === "蛤蜊" || name === "文蛤" ||
+      name.includes("蛤蠣") || name.includes("蛤蜊") || name.includes("文蛤")) {
+    return { category: "豆魚蛋肉類(低脂)", color: "白色", rawWeight: 160 };
   }
   if (name === "蝦仁" || name.includes("蝦仁")) {
     return { category: "豆魚蛋肉類(低脂)", color: "橙色/紅色" };

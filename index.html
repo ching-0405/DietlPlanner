@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>飲食營養菜單設計系統</title>
-  <link rel="stylesheet" href="style.css?v=20261211-merge-macro-font-kcal-v1">
+  <link rel="stylesheet" href="style.css?v=20261211-merge-macro-font-kcal-protein-per-kg-v1">
 </head>
 <body>
 
@@ -633,10 +633,10 @@
                 <td class="val-blue percent-total" id="pctTotal" title="依 蛋白質×4 + 脂肪×9 + 碳水化合物×4 計算">0 kcal</td>
               </tr>
               <tr class="subtotal-row protein-per-kg-row" style="background: #f0fdf4; border-top: 1px solid #bbf7d0;">
-                <td colspan="5" class="subtotal-title" style="color: #0f766e;"><strong>每公斤體重蛋白質</strong></td>
-                <td class="text-muted"></td>
-                <td id="mealSummaryPlaceholderProPerKg" colspan="6"></td>
-                <td colspan="4" class="val-green font-bold" id="valProteinPerKg" style="font-size: 14px; color: #047857; text-align: right; padding-right: 12px;">0.0 g/kg</td>
+                <td colspan="16" class="protein-per-kg-merged">
+                  <strong style="color: #0f766e;">每公斤體重蛋白質</strong>
+                  <span class="val-green font-bold" id="valProteinPerKg">0.0 g/kg</span>
+                </td>
               </tr>
             </tbody>
             </table>
@@ -1381,7 +1381,7 @@
   <script src="app_data.js?v=20261130-155856"></script>
   <script src="dris_data.js?v=20261108-sticky-v3"></script>
   <script src="auth.js?v=20261207-case-overwrite-v1"></script>
-  <script src="app.js?v=20261211-merge-macro-font-kcal-v1"></script>
+  <script src="app.js?v=20261211-merge-macro-font-kcal-protein-per-kg-v1"></script>
 
   <!-- 設定菜單天數彈窗 (Modal) -->
   <div class="modal-overlay" id="modalDaySettings">
