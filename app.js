@@ -1160,6 +1160,7 @@ function calcExchangeTotals() {
   document.getElementById("pctCarb").innerText = `${pctC.toFixed(1)} %`;
   document.getElementById("pctProtein").innerText = `${pctP.toFixed(1)} %`;
   document.getElementById("pctFat").innerText = `${pctF.toFixed(1)} %`;
+  document.getElementById("pctTotal").innerText = `${Math.round(macroKcal)} kcal`;
   // 計算每公斤體重蛋白質 (蛋白質 g / 實際體重 kg)
   const userWeight = parseFloat(document.getElementById("inWeight")?.value) || 0;
   const proPerKgEl = document.getElementById("valProteinPerKg");
