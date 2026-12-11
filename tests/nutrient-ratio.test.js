@@ -55,6 +55,7 @@ assert(cssSource.includes("overflow-wrap: anywhere"));
 assert(cssSource.includes("overflow: hidden"));
 assert(htmlSource.includes('<td colspan="15" class="protein-per-kg-merged">'));
 assert(htmlSource.includes('class="protein-per-kg-value"'));
+assert(htmlSource.includes('protein-per-kg-row" style="background: #ffffff;'));
 assert(appSource.includes("proteinTitle.colSpan = 9 + activeMealKeys.length"));
 
 console.log("Nutrient ratio warning and overflow tests passed");
