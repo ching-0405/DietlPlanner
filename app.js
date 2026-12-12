@@ -10,7 +10,9 @@ function formatNutrientVal(val) {
 let isDiabeticMode = false;
 let isDiseaseMode = false;
 let lastRatioLimitSignature = "";
+let lastRatioLimitSource = "";
 let ratioLimitDialogReturnFocus = null;
+let lastExchangeRatioLimitSignature = "";
 let currentDeviceMode = "auto";
 let exchangesData = [];
 let activeMealKeys = ["b", "l", "d"];
@@ -289,6 +291,10 @@ function switchTab(target) {
   });
   if (target === "tab-composition") {
     updateAllCompositionNutrientSummary();
+  }
+  if (target === "tab-exchange") {
+    lastExchangeRatioLimitSignature = "";
+    calcExchangeTotals();
   }
 }
 
@@ -822,7 +828,7 @@ function calcMacroTargets() {
     limitWarnings.push(...getMacroRatioLimitWarnings(ratioC, ratioF, ratioP, false));
   }
 
-  updateRatioLimitDialog(limitWarnings);
+  updateRatioLimitDialog(limitWarnings, "macro");
 
   if (lblWarning) {
     if (totalRatio === 100 && warnings.length === 0) {
@@ -851,29 +857,51 @@ function calcMacroTargets() {
   }
 }
 
-function updateRatioLimitDialog(warnings) {
+function updateRatioLimitDialog(warnings, source = "macro") {
   const dialog = document.getElementById("ratioLimitDialog");
   const list = document.getElementById("ratioLimitList");
   if (!dialog || !list) return;
 
+  const isExchange = source === "exchange";
+  const prevSig = isExchange ? lastExchangeRatioLimitSignature : lastRatioLimitSignature;
   const signature = warnings
     .map(warning => `${warning.key}:${warning.ratio}`)
     .join(",");
+
   if (warnings.length === 0) {
-    lastRatioLimitSignature = "";
-    hideRatioLimitDialog();
+    if (isExchange) {
+      lastExchangeRatioLimitSignature = "";
+    } else {
+      lastRatioLimitSignature = "";
+    }
+    if (lastRatioLimitSource === source || !lastRatioLimitSource) {
+      hideRatioLimitDialog();
+      lastRatioLimitSource = "";
+    }
     return;
   }
 
-  if (signature !== lastRatioLimitSignature) {
-    lastRatioLimitSignature = signature;
+  lastRatioLimitSource = source;
+  const msgEl = document.getElementById("ratioLimitMsg");
+  if (msgEl) {
+    msgEl.innerText = isExchange
+      ? "食物代換表設計的三大營養素熱量百分比已超過建議上限，請調整份數："
+      : "三大營養素的熱量百分比不可超過建議上限，請調整以下項目：";
+  }
+
+  if (signature !== prevSig) {
+    if (isExchange) {
+      lastExchangeRatioLimitSignature = signature;
+    } else {
+      lastRatioLimitSignature = signature;
+    }
     showRatioLimitDialog();
   }
 
   if (dialog.classList.contains("show")) {
     list.replaceChildren(...warnings.map(warning => {
       const item = document.createElement("li");
-      item.textContent = `${warning.label}目前設定 ${warning.ratio}%；建議上限為 ${warning.max}%`;
+      item.textContent = `${warning.label}目前${isExchange ? "設計為" : "設定"} ${warning.ratio}%；建議上限為 ${warning.max}%`;
       return item;
     }));
   }
@@ -1185,11 +1213,35 @@ function calcExchangeTotals() {
   const pctP = macroKcal > 0 ? (totalP * 4 / macroKcal * 100) : 0;
   const pctF = macroKcal > 0 ? (totalF * 9 / macroKcal * 100) : 0;
 
-  document.getElementById("pctCarb").innerText = `${pctC.toFixed(1)} %`;
-  document.getElementById("pctProtein").innerText = `${pctP.toFixed(1)} %`;
-  document.getElementById("pctFat").innerText = `${pctF.toFixed(1)} %`;
+  const pctCarbEl = document.getElementById("pctCarb");
+  const pctProtEl = document.getElementById("pctProtein");
+  const pctFatEl = document.getElementById("pctFat");
+  const roundedPctC = Number(pctC.toFixed(1));
+  const roundedPctP = Number(pctP.toFixed(1));
+  const roundedPctF = Number(pctF.toFixed(1));
+
+  if (pctCarbEl) {
+    pctCarbEl.innerText = `${pctC.toFixed(1)} %`;
+    pctCarbEl.classList.toggle("ratio-over-limit", !isDiseaseMode && macroKcal > 0 && roundedPctC > 60);
+  }
+  if (pctProtEl) {
+    pctProtEl.innerText = `${pctP.toFixed(1)} %`;
+    pctProtEl.classList.toggle("ratio-over-limit", !isDiseaseMode && macroKcal > 0 && roundedPctP > 20);
+  }
+  if (pctFatEl) {
+    pctFatEl.innerText = `${pctF.toFixed(1)} %`;
+    pctFatEl.classList.toggle("ratio-over-limit", !isDiseaseMode && macroKcal > 0 && roundedPctF > 30);
+  }
   const pctTotalEl = document.getElementById("pctTotal");
   if (pctTotalEl) pctTotalEl.innerText = `${Math.round(macroKcal)} kcal`;
+
+  const isExchangeTabActive = document.getElementById("tab-exchange")?.classList.contains("active");
+  if (isExchangeTabActive) {
+    const exchangeLimitWarnings = (!isDiseaseMode && macroKcal > 0)
+      ? getMacroRatioLimitWarnings(roundedPctC, roundedPctF, roundedPctP, false)
+      : [];
+    updateRatioLimitDialog(exchangeLimitWarnings, "exchange");
+  }
 
   // 計算每公斤體重蛋白質 (蛋白質 g / 實際體重 kg)
   const userWeight = parseFloat(document.getElementById("inWeight")?.value) || 0;
