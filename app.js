@@ -2010,6 +2010,9 @@ function findOfficialFoodExchangeItem(foodName, category = "") {
     "嫩豆腐": "嫩豆腐",
     "雞肉": "雞里肉、雞胸肉",
     "雞胸肉": "雞里肉、雞胸肉",
+    "雞腿肉": "雞腿 (去皮)",
+    "去皮雞腿肉": "雞腿 (去皮)",
+    "去骨雞腿肉": "雞腿 (去皮)",
     "里肌肉": "豬里肌肉",
     "地瓜": "蕃薯 (地瓜)",
     "馬鈴薯": "馬鈴薯 (洋芋)",
@@ -2116,7 +2119,11 @@ function calculateRecipeNutrients(foodName, category, rawWeight, ex, customSampl
       "蒜頭": "大蒜",
       "大蒜頭": "大蒜",
       "蒜瓣": "大蒜",
-      "蒜球": "大蒜"
+      "蒜球": "大蒜",
+      // 雞腿肉配不到樣品會掉進估算值,明確對應去皮去骨雞腿
+      "雞腿肉": "去皮去骨雞腿(肉雞)",
+      "去皮雞腿肉": "去皮去骨雞腿(肉雞)",
+      "去骨雞腿肉": "去皮去骨雞腿(肉雞)"
     };
 
     if (!matched && COMMON_FOOD_SAMPLE_DEFAULTS[name]) {
