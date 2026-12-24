@@ -769,7 +769,7 @@
     </section>
 
 
-    <!-- PAGE 4: 台灣食品營養成分資料庫 (2025版 UPDATE1，共2,213項) -->
+    <!-- PAGE 4: 台灣食品營養成分資料庫 (2025版 UPDATE1，共2,214項) -->
     <section id="tab-composition" class="tab-content">
       <div class="card">
         <div class="card-header bg-blue">
@@ -1008,7 +1008,7 @@
           <!-- 依使用者需求：隱藏下方官方資料檢索 (如有需要亦可從彈窗樣品選擇器選取) -->
           <div id="sectionOfficialCompQuery" style="display: none;">
           <div class="query-info-banner">
-            <span>📋 官方資料庫檢索：共 <strong id="lblCompositionCount" class="text-teal">2,213</strong> 項食品（總收錄 2,213 項官方食品成分）</span>
+            <span>📋 官方資料庫檢索：共 <strong id="lblCompositionCount" class="text-teal">2,214</strong> 項食品（衛福部官方 2,213 項＋補入食鹽 1 項）</span>
             <span class="text-muted">💡 數值單位：每 100 g 可食部分之含量 ｜ 點擊食材亦可加入菜單</span>
           </div>
           <div class="table-scroll-container" style="max-height: 65vh;">
@@ -1031,7 +1031,7 @@
                 </tr>
               </thead>
               <tbody id="compositionTableBody">
-                <!-- 動態注入 2,213 項資料 -->
+                <!-- 動態注入 2,214 項資料 -->
               </tbody>
             </table>
           </div>
@@ -1093,7 +1093,7 @@
   </div><!-- /.app-layout -->
 
   <!-- 彈出視窗 1：衛福部食物代換表查詢 (261項) -->
-    <!-- 彈出視窗：選取資料庫樣品名稱 (2025版 2,213項) -->
+    <!-- 彈出視窗：選取資料庫樣品名稱 (2025版 2,214項) -->
   <div class="modal-overlay" id="modalSampleSelector">
     <div class="modal-box modal-lg" style="max-width: 860px; max-height: 90vh; display: flex; flex-direction: column;">
       <div class="modal-header bg-blue">
@@ -1375,12 +1375,12 @@
   </div>
 
   <!-- 資料腳本 -->
-  <script src="food_composition_2025.js?v=20261108-sticky-v3"></script>
+  <script src="food_composition_2025.js?v=20261224-salt-fix"></script>
   <script src="food_exchange_db.js?v=20261108-dris-v2"></script>
   <script src="app_data.js?v=1797080757"></script>
   <script src="dris_data.js?v=20261108-sticky-v3"></script>
   <script src="auth.js?v=20261207-case-overwrite-v1"></script>
-  <script src="app.js?v=1797045096"></script>
+  <script src="app.js?v=20261224-salt-fix"></script>
 
   <!-- 設定菜單天數彈窗 (Modal) -->
   <div class="modal-overlay" id="modalDaySettings">

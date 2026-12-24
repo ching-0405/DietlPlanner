@@ -1936,7 +1936,7 @@ function updateAllCompositionNutrientSummary() {
 }
 
 /**
- * 智慧比對衛福部食品成分資料庫 (2025版，共2,213項)，依據生重克數精確換算完整營養素
+ * 智慧比對衛福部食品成分資料庫 (2025版，共2,214項)，依據生重克數精確換算完整營養素
  */
 
 /**
@@ -2070,7 +2070,18 @@ function calculateRecipeNutrients(foodName, category, rawWeight, ex, customSampl
       "雞蛋": "雞蛋平均值",
       "蛋": "雞蛋平均值",
       "豬肉": "豬肉火鍋片平均值",
-      "牛肉": "牛肉火鍋片平均值"
+      "牛肉": "牛肉火鍋片平均值",
+      // 鹽類: 資料庫原無一般食鹽,「鹽」會誤配鴨熟鹹蛋(薄鹽)、「鹽巴」配不到變鈉0,故明確對應
+      "鹽": "食鹽",
+      "鹽巴": "食鹽",
+      "食鹽": "食鹽",
+      "精鹽": "食鹽",
+      "碘鹽": "食鹽",
+      "海鹽": "食鹽",
+      "粗鹽": "食鹽",
+      "桌鹽": "食鹽",
+      "玫瑰鹽": "岩鹽",
+      "減鈉鹽": "低鈉鹽"
     };
 
     if (!matched && COMMON_FOOD_SAMPLE_DEFAULTS[name]) {
@@ -2634,7 +2645,7 @@ function detectFoodCategory(foodName) {
     return matchedEx.category;
   }
 
-  // 2. 查詢 2025 年台灣食品營養成分資料庫 (2,213項) 的官方分類
+  // 2. 查詢 2025 年台灣食品營養成分資料庫 (2,214項) 的官方分類
   if (typeof FOOD_COMPOSITION_2025 !== "undefined" && Array.isArray(FOOD_COMPOSITION_2025)) {
     const compMatch = FOOD_COMPOSITION_2025.find(it => 
       it.Name === n || it.Name.startsWith(n) || it.Name.includes(n) || 
@@ -3143,7 +3154,7 @@ function closeModal(id) {
 
 
 // ==========================================
-// 7. 台灣食品營養成分資料庫 (2025版，共2,213項)
+// 7. 台灣食品營養成分資料庫 (2025版，共2,214項)
 // ==========================================
 function initFoodComposition() {
   const inSearch = document.getElementById("inCompositionSearch");
