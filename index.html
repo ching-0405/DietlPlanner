@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>飲食營養菜單設計系統</title>
-  <link rel="stylesheet" href="style.css?v=1797045096">
+  <link rel="stylesheet" href="style.css?v=20261224-mobile-case-actions">
 </head>
 <body>
 
@@ -117,6 +117,12 @@
       <!-- 手機版專屬頂部橫幅 (置於手機畫面容器內部最頂端，不擋內容、比例精準) -->
       <div class="hero-banner">
         <img src="Assets/dietlplanner-banner.jpg" alt="飲食營養菜單設計系統 - 營養均衡 健康每一天">
+      </div>
+      <!-- 手機版快捷操作 (桌面版在左側欄,手機版側欄隱藏故在此顯示) -->
+      <div class="mobile-case-actions">
+        <button type="button" class="mobile-case-btn btn-blue" onclick="resetNewClient()">➕ 新增個案</button>
+        <button type="button" class="mobile-case-btn btn-green" onclick="saveClientData()">💾 儲存存檔</button>
+        <button type="button" class="mobile-case-btn btn-purple" onclick="openSavedCasesModal()">📂 個案存檔</button>
       </div>
   <main class="container">
 
