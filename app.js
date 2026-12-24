@@ -1693,8 +1693,12 @@ function renderMenuRecipes() {
             value="${r.ex}" oninput="updateRecipeEx(${realIndex}, this.value)">`}
         </td>
         <td class="col-weight-cell" style="min-width: 85px; width: 90px;">
-          <input type="number" class="form-input" style="width: 100%; text-align: center; padding: 4px;" step="1" min="1" 
-            value="${r.rawWeight}" oninput="updateRecipeRawWeight(${realIndex}, this.value)">
+          ${(() => {
+            const missingSeasoningWeight = normalizedRecipeCategory === "調味蔬菜" && String(r.food || "").trim() && !(Number(r.rawWeight) > 0);
+            return `<input type="number" class="form-input${missingSeasoningWeight ? " weight-input-error" : ""}" style="width: 100%; text-align: center; padding: 4px;" step="1" min="1"
+            value="${r.rawWeight}" placeholder="${missingSeasoningWeight ? "請輸入克數" : ""}" title="${missingSeasoningWeight ? "調味蔬菜請輸入克數" : ""}" oninput="updateRecipeRawWeight(${realIndex}, this.value)">
+          <div class="weight-error-hint" style="display: ${missingSeasoningWeight ? "block" : "none"};">⚠ 請輸入克數</div>`;
+          })()}
         </td>
         <td class="col-color-cell" style="min-width: 60px; width: 65px; max-width: 65px; text-align: center;">${colorTagHtml}</td>
         <td class="col-cat-cell${proteinCategoryMismatch ? " protein-category-mismatch" : ""}" style="min-width: 175px; width: 180px;">
@@ -1885,7 +1889,9 @@ function updateAllCompositionNutrientSummary() {
             <button type="button" class="btn btn-outline" style="padding: 1px 7px; font-size: 11px; border-radius: 4px; white-space: nowrap;" onclick="openSampleSelectorModal(${realIdx})" title="搜尋並選取不同的樣品">🔍 選取</button>
           </div>
         </td>
-        <td style="text-align: right; font-weight: 600;">${(r.rawWeight === "" || r.rawWeight === null || r.rawWeight === undefined) ? "—" : r.rawWeight}</td>
+        ${(normalizeFoodCategory(r.category, r.food) === "調味蔬菜" && String(r.food || "").trim() && !(Number(r.rawWeight) > 0))
+          ? `<td class="weight-cell-error" title="調味蔬菜請輸入克數">⚠ 請輸入克數</td>`
+          : `<td style="text-align: right; font-weight: 600;">${(r.rawWeight === "" || r.rawWeight === null || r.rawWeight === undefined) ? "—" : r.rawWeight}</td>`}
         <td style="text-align: right;" class="val-red font-bold">${Math.round(nut.kcal)}</td>
         <td style="text-align: right;">${nut.water ? nut.water.toFixed(1) : 0}</td>
         <td style="text-align: right;" class="val-green font-bold">${nut.protein.toFixed(1)}</td>
@@ -2428,6 +2434,7 @@ function updateFoodName(index, val) {
         colorCell.innerHTML = renderFoodColorTag(menuRecipes[index].food, menuRecipes[index].color);
       }
     }
+    refreshSeasoningWeightWarning(index);
 
     updateMenuSummaryCards();
     updateAllCompositionNutrientSummary();
@@ -2465,6 +2472,31 @@ function updateRecipeEx(index, val) {
   }
 }
 
+// 調味蔬菜未輸入克數:生重欄紅底錯誤 + 提醒文字 (不重繪整列,輸入時即時切換)
+function refreshSeasoningWeightWarning(index) {
+  const recipe = menuRecipes[index];
+  if (!recipe) return;
+  const row = document.getElementById(`recipeRow_${index}`);
+  if (!row) return;
+  const weightCell = row.querySelector(".col-weight-cell");
+  const weightInput = weightCell ? weightCell.querySelector("input") : null;
+  if (!weightInput) return;
+  const missing = normalizeFoodCategory(recipe.category, recipe.food) === "調味蔬菜"
+    && String(recipe.food || "").trim()
+    && !(Number(recipe.rawWeight) > 0);
+  weightInput.classList.toggle("weight-input-error", !!missing);
+  weightInput.placeholder = missing ? "請輸入克數" : "";
+  weightInput.title = missing ? "調味蔬菜請輸入克數" : "";
+  let hint = weightCell.querySelector(".weight-error-hint");
+  if (!hint && missing) {
+    hint = document.createElement("div");
+    hint.className = "weight-error-hint";
+    hint.textContent = "⚠ 請輸入克數";
+    weightCell.appendChild(hint);
+  }
+  if (hint) hint.style.display = missing ? "block" : "none";
+}
+
 function updateRecipeRawWeight(index, val) {
   if (!menuRecipes[index]) return;
   const text = String(val ?? "").trim();
@@ -2476,6 +2508,7 @@ function updateRecipeRawWeight(index, val) {
     if (!Number.isFinite(num) || num < 0) return;
     menuRecipes[index].rawWeight = num;
   }
+  refreshSeasoningWeightWarning(index);
   updateMenuSummaryCards();
   updateAllCompositionNutrientSummary();
 }
