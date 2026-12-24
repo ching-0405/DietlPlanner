@@ -2123,7 +2123,13 @@ function calculateRecipeNutrients(foodName, category, rawWeight, ex, customSampl
       // 雞腿肉配不到樣品會掉進估算值,明確對應去皮去骨雞腿
       "雞腿肉": "去皮去骨雞腿(肉雞)",
       "去皮雞腿肉": "去皮去骨雞腿(肉雞)",
-      "去骨雞腿肉": "去皮去骨雞腿(肉雞)"
+      "去骨雞腿肉": "去皮去骨雞腿(肉雞)",
+      // 「油」會誤配油炸脫水甘藷,明確對應大豆油(100%大豆沙拉油)
+      "油": "大豆油",
+      "食用油": "大豆油",
+      "沙拉油": "大豆油",
+      "大豆沙拉油": "大豆油",
+      "植物油": "大豆油"
     };
 
     if (!matched && COMMON_FOOD_SAMPLE_DEFAULTS[name]) {
