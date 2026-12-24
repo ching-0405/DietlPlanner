@@ -1885,7 +1885,7 @@ function updateAllCompositionNutrientSummary() {
             <button type="button" class="btn btn-outline" style="padding: 1px 7px; font-size: 11px; border-radius: 4px; white-space: nowrap;" onclick="openSampleSelectorModal(${realIdx})" title="搜尋並選取不同的樣品">🔍 選取</button>
           </div>
         </td>
-        <td style="text-align: right; font-weight: 600;">${r.rawWeight}</td>
+        <td style="text-align: right; font-weight: 600;">${(r.rawWeight === "" || r.rawWeight === null || r.rawWeight === undefined) ? "—" : r.rawWeight}</td>
         <td style="text-align: right;" class="val-red font-bold">${Math.round(nut.kcal)}</td>
         <td style="text-align: right;">${nut.water ? nut.water.toFixed(1) : 0}</td>
         <td style="text-align: right;" class="val-green font-bold">${nut.protein.toFixed(1)}</td>
@@ -2111,7 +2111,12 @@ function calculateRecipeNutrients(foodName, category, rawWeight, ex, customSampl
       "粗鹽": "食鹽",
       "桌鹽": "食鹽",
       "玫瑰鹽": "岩鹽",
-      "減鈉鹽": "低鈉鹽"
+      "減鈉鹽": "低鈉鹽",
+      // 蒜頭是大蒜的俗名,不可誤配蒜頭酥
+      "蒜頭": "大蒜",
+      "大蒜頭": "大蒜",
+      "蒜瓣": "大蒜",
+      "蒜球": "大蒜"
     };
 
     if (!matched && COMMON_FOOD_SAMPLE_DEFAULTS[name]) {
@@ -2124,14 +2129,14 @@ function calculateRecipeNutrients(foodName, category, rawWeight, ex, customSampl
       matched = FOOD_COMPOSITION_2025.find(it => it.Name === name);
     }
 
-    // 4. 樣品名稱開頭吻合或包含 (優先找樣品名本身符合者)
-    if (!matched) {
-      matched = FOOD_COMPOSITION_2025.find(it => it.Name.startsWith(name) || it.Name.includes(name));
-    }
-
-    // 5. 俗名完全吻合單詞 (排除蛋類等非本質之俗名干擾)
+    // 4. 俗名完全吻合單詞 (須優先於名稱包含比對,否則「蒜頭」會先誤配「蒜頭酥」而非俗名為蒜頭的「大蒜」)
     if (!matched) {
       matched = FOOD_COMPOSITION_2025.find(it => it.CommonName && it.CommonName.split(",").some(c => c.trim() === name));
+    }
+
+    // 5. 樣品名稱開頭吻合或包含
+    if (!matched) {
+      matched = FOOD_COMPOSITION_2025.find(it => it.Name.startsWith(name) || it.Name.includes(name));
     }
 
     // 6. 俗名包含或反向包含
@@ -2143,7 +2148,8 @@ function calculateRecipeNutrients(foodName, category, rawWeight, ex, customSampl
     }
 
     if (matched) {
-      const factor = (weight > 0 ? weight : 100) / 100.0;
+      // 生重空白/0 時不自動代入營養成分 (不假設 100g),僅顯示配對樣品名稱
+      const factor = weight > 0 ? weight / 100.0 : 0;
       return {
         kcal: (matched.Calories || 0) * factor,
         protein: (matched.Protein || 0) * factor,
@@ -2181,9 +2187,9 @@ function calculateRecipeNutrients(foodName, category, rawWeight, ex, customSampl
   if (typeof FOOD_EXCHANGE_DB !== "undefined" && Array.isArray(FOOD_EXCHANGE_DB)) {
     let matchedEx = FOOD_EXCHANGE_DB.find(it => it.foodName === name || name.includes(it.foodName) || it.foodName.includes(name));
     if (matchedEx) {
-      const factor = (weight > 0 && matchedEx.rawWeight > 0) 
-        ? (weight / matchedEx.rawWeight) 
-        : portions;
+      const factor = (weight > 0 && matchedEx.rawWeight > 0)
+        ? (weight / matchedEx.rawWeight)
+        : 0;
       const f = (matchedEx.fat || 0) * factor;
       return {
         kcal: (matchedEx.calories || 0) * factor,
@@ -2191,9 +2197,9 @@ function calculateRecipeNutrients(foodName, category, rawWeight, ex, customSampl
         fat: f,
         saturatedFat: Number((f * 0.3).toFixed(1)),
         carbs: (matchedEx.carbs || 0) * factor,
-        fiber: Number(((category === "蔬菜類" || (category && category.includes("水果")) ? 2 : 1) * portions).toFixed(1)),
+        fiber: Number(((category === "蔬菜類" || (category && category.includes("水果")) ? 2 : 1) * factor).toFixed(1)),
         sugars: 0,
-        water: Number((weight > 0 ? weight * 0.8 : 80).toFixed(1)),
+        water: Number((weight > 0 ? weight * 0.8 : 0).toFixed(1)),
         na: 0, k: 0, ca: 0, mg: 0, fe: 0, zn: 0, p: 0, cholesterol: 0,
         matchedName: `${matchedEx.foodName} (食物代換)`
       };
@@ -2219,6 +2225,17 @@ function calculateRecipeNutrients(foodName, category, rawWeight, ex, customSampl
     "堅果種子類": { kcal: 45, p: 0, f: 5, c: 0 }
   };
 
+  // 生重空白時不自動代入估算營養成分
+  if (weight <= 0) {
+    return {
+      kcal: 0, protein: 0, fat: 0, saturatedFat: 0, carbs: 0,
+      fiber: 0, sugars: 0, water: 0, na: 0, k: 0, ca: 0, mg: 0,
+      fe: 0, zn: 0, p: 0, cholesterol: 0,
+      vitA: 0, vitD: 0, vitE: 0, vitK: 0, vitC: 0,
+      vitB1: 0, vitB2: 0, niacin: 0, vitB6: 0, vitB12: 0, folate: 0,
+      matchedName: ""
+    };
+  }
   const def = catDefaults[category] || { kcal: 50, p: 2, f: 1, c: 8 };
   return {
     kcal: def.kcal * portions,
@@ -2228,7 +2245,7 @@ function calculateRecipeNutrients(foodName, category, rawWeight, ex, customSampl
     carbs: def.c * portions,
     fiber: Number(((category === "蔬菜類" || (category && category.includes("水果")) ? 2 : 1) * portions).toFixed(1)),
     sugars: 0,
-    water: Number((weight > 0 ? weight * 0.8 : 80).toFixed(1)),
+    water: Number((weight * 0.8).toFixed(1)),
     na: 0, k: 0, ca: 0, mg: 0, fe: 0, zn: 0, p: 0, cholesterol: 0,
     matchedName: ""
   };
@@ -2384,6 +2401,10 @@ function updateFoodName(index, val) {
       if (weightInput && menuRecipes[index].rawWeight !== undefined) {
         weightInput.value = menuRecipes[index].rawWeight;
       }
+      const exInput = row.querySelector(".col-ex-cell input");
+      if (exInput && menuRecipes[index].ex !== undefined) {
+        exInput.value = menuRecipes[index].ex;
+      }
       const catSelect = row.querySelector(".col-cat-cell select");
       if (catSelect) {
         const categoryOptions = getFoodCategoryOptions();
@@ -2432,12 +2453,18 @@ function updateRecipeEx(index, val) {
 }
 
 function updateRecipeRawWeight(index, val) {
-  const num = parseFloat(val);
-  if (menuRecipes[index] && Number.isFinite(num) && num > 0) {
+  if (!menuRecipes[index]) return;
+  const text = String(val ?? "").trim();
+  if (text === "") {
+    // 清空生重:欄位保持空白,營養成分歸零不自動代入
+    menuRecipes[index].rawWeight = "";
+  } else {
+    const num = parseFloat(text);
+    if (!Number.isFinite(num) || num < 0) return;
     menuRecipes[index].rawWeight = num;
-    updateMenuSummaryCards();
-    updateAllCompositionNutrientSummary();
   }
+  updateMenuSummaryCards();
+  updateAllCompositionNutrientSummary();
 }
 
 
