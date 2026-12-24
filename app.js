@@ -1782,8 +1782,30 @@ function renderMenuRecipes() {
  */
 function updateAllCompositionNutrientSummary() {
   const dayRecipes = menuRecipes.filter(r => (r.day || 1) === currentMenuDay);
+
+  // 餐次下拉選單：全部餐次（全日合計）或單一餐次；選項含啟用餐次與當日菜單實際出現的餐次
+  const mealSelect = document.getElementById("cboCompositionMealFilter");
+  let selectedMeal = mealSelect ? mealSelect.value : "全部";
+  if (mealSelect) {
+    const mealOrder = ["早餐", "早點", "午餐", "午點", "晚餐", "晚點"];
+    const optionMeals = mealOrder.filter(name =>
+      getActiveMealDefinitions().some(m => m.name === name) ||
+      dayRecipes.some(r => r.meal === name)
+    );
+    dayRecipes.forEach(r => {
+      if (r.meal && !optionMeals.includes(r.meal)) optionMeals.push(r.meal);
+    });
+    const optionsHtml = `<option value="全部">全部餐次（全日合計）</option>` +
+      optionMeals.map(name => `<option value="${name}">${name}</option>`).join("");
+    if (mealSelect.innerHTML !== optionsHtml) mealSelect.innerHTML = optionsHtml;
+    if (selectedMeal !== "全部" && !optionMeals.includes(selectedMeal)) selectedMeal = "全部";
+    mealSelect.value = selectedMeal;
+  }
+  const isAllMeals = !selectedMeal || selectedMeal === "全部";
+  const filteredRecipes = isAllMeals ? dayRecipes : dayRecipes.filter(r => r.meal === selectedMeal);
+
   const sum = {
-    count: dayRecipes.length,
+    count: filteredRecipes.length,
     kcal: 0,
     protein: 0,
     fat: 0,
@@ -1812,10 +1834,16 @@ function updateAllCompositionNutrientSummary() {
     vitB12: 0,
     folate: 0
   };
+  // DRIs 為每日參考攝取量，永遠以全日合計評估，不受餐次篩選影響
+  const fullDaySum = { ...sum, count: dayRecipes.length };
 
   const rowsHtml = dayRecipes.map((r) => {
     const realIdx = menuRecipes.indexOf(r);
     const nut = calculateRecipeNutrients(r.food, r.category, r.rawWeight, r.ex, r.sampleName);
+    Object.keys(fullDaySum).forEach(key => {
+      if (key !== "count") fullDaySum[key] += (nut[key] || 0);
+    });
+    if (!isAllMeals && r.meal !== selectedMeal) return "";
     sum.kcal += (nut.kcal || 0);
     sum.protein += (nut.protein || 0);
     sum.fat += (nut.fat || 0);
@@ -1891,7 +1919,7 @@ function updateAllCompositionNutrientSummary() {
 
   const menuTableBody = document.getElementById("menuCompositionItemsBody");
   if (menuTableBody) {
-    menuTableBody.innerHTML = rowsHtml || '<tr><td colspan="32" style="text-align:center;color:#94a3b8;padding:16px;">目前菜單尚未開立食材</td></tr>';
+    menuTableBody.innerHTML = rowsHtml || `<tr><td colspan="32" style="text-align:center;color:#94a3b8;padding:16px;">${isAllMeals ? "目前菜單尚未開立食材" : `「${selectedMeal}」尚未開立食材`}</td></tr>`;
   }
 
   const setVal = (id, val, unit = "") => {
@@ -1900,7 +1928,9 @@ function updateAllCompositionNutrientSummary() {
   };
 
   const elStats = document.getElementById("lblCompMenuStats");
-  if (elStats) elStats.innerText = `菜單目前開立共 ${sum.count} 項食材`;
+  if (elStats) elStats.innerText = isAllMeals
+    ? `全日共 ${sum.count} 項食材`
+    : `${selectedMeal}共 ${sum.count} 項食材（全日 ${dayRecipes.length} 項）`;
 
   const elKcal = document.getElementById("sumCompKcal");
   if (elKcal) elKcal.innerText = `${Math.round(sum.kcal)} kcal`;
@@ -1931,8 +1961,8 @@ function updateAllCompositionNutrientSummary() {
   setVal("sumCompVitB12", sum.vitB12, "μg");
   setVal("sumCompFolate", sum.folate, "μg");
 
-  // 評估國人膳食營養素參考攝取量 (DRIs 第九版草案) 是否符合
-  renderDriCompliance(sum);
+  // 評估國人膳食營養素參考攝取量 (DRIs 第九版草案) 是否符合（以全日合計評估）
+  renderDriCompliance(fullDaySum);
 }
 
 /**
